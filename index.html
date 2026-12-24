@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>5. Sınıf Matematik Keşif Üssü | Türkiye Yüzyılı Maarif Modeli</title>
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<link rel="shortcut icon" href="./favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1e3a8a">
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body data-tema="uzay">
+
+  <!-- KONFETİ VE YILDIZ ANİMASYON KATMANI -->
+  <div id="konfetiKatmani" aria-hidden="true"></div>
+
+  <!-- ÜST KONTROL VE PROFİL BARI -->
+  <header class="ust-bar">
+    <div class="ust-sol">
+      <button id="btnFihristAcKapat" class="ikon-btn" title="7 Tema Müfredat Fihristini Aç/Kapat">📚 Fihrist</button>
+      <div class="marka-baslik">
+        <span class="marka-ikon" id="aktifTemaIkon">🚀</span>
+        <div>
+          <h1>5. Sınıf Matematik Üssü</h1>
+          <small>Türkiye Yüzyılı Maarif Modeli • 7 Tema</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="ust-orta">
+      <label class="profil-kutu" title="Adını buraya yazabilirsin">
+        <span>👤</span>
+        <input type="text" id="ogrenciAdiInput" placeholder="Adını Yaz..." maxlength="22">
+      </label>
+      <div class="istatistik-hap seri-hap" title="Arka arkaya doğru serisi">
+        🔥 Seri: <strong id="seriGostergesi">0</strong>
+      </div>
+      <div class="istatistik-hap puan-hap" title="Kazanılan yıldız puanı">
+        ⭐ <strong id="puanGostergesi">0</strong>
+      </div>
+      <div class="istatistik-hap rozet-hap" id="btnRozetHizli" title="Kazanılan rozetler">
+        🏅 <strong id="rozetSayacGostergesi">0</strong>
+      </div>
+    </div>
+
+    <div class="ust-sag">
+      <div class="tema-secici-grup" title="Görsel Temayı Değiştir">
+        <button class="tema-sec-btn aktif" data-gorsel-tema="uzay">🚀 Uzay</button>
+        <button class="tema-sec-btn" data-gorsel-tema="futbol">⚽ Futbol</button>
+        <button class="tema-sec-btn" data-gorsel-tema="bilim">🧪 Bilim</button>
+      </div>
+      <button id="btnSesAcKapat" class="ikon-btn" title="Ses Efektlerini Aç/Kapat">🔊</button>
+      <button id="btnVeliKarnesi" class="aksiyon-ust-btn veli-btn">👨‍👦 Veli Karnesi</button>
+      <button id="btnYedekIndir" class="ikon-btn" title="İlerleme Yedeğini İndir (.json)">📦 İndir</button>
+      <button id="btnYedekYukle" class="ikon-btn" title="İlerleme Yedeği Yükle (.json)">📂 Yükle</button>
+      <input type="file" id="yedekDosyaInput" accept=".json" class="gizli">
+      <button id="btnSagPanelAcKapat" class="aksiyon-ust-btn tahta-toggle-btn">🧮 İşlem &amp; Araçlar</button>
+    </div>
+  </header>
+
+  <!-- ANA ÇALIŞMA ALANI -->
+  <div class="ana-calisma-alani">
+
+    <!-- SOL MÜFREDAT FİHRİSTİ (7 TEMA TAM İSKELET) -->
+    <aside id="solFihrist" class="sol-fihrist">
+      <div class="fihrist-baslik-satiri">
+        <h2>📖 7 Tema Fihristi</h2>
+        <button id="btnTumSorular" class="mini-etiket-btn">Tüm Sorular</button>
+      </div>
+      <div class="paket-yukle-kutu">
+        <button id="btnJsPaketYukle" class="tam-genislik-btn ikincil-btn" title="Bilgisayardan yeni tema soru paketi (.js) test et">
+          📥 Soru Paketi (.js) Bağla
+        </button>
+        <input type="file" id="jsPaketInput" accept=".js" class="gizli">
+      </div>
+      <div id="fihristAgaci" class="fihrist-agaci"></div>
+    </aside>
+
+    <!-- ORTA / SOL ANA SAHNE (SORU, HARİTA, MATBOT, PDF KİTAP) -->
+    <main id="ortaSahne" class="orta-sahne">
+
+      <!-- SAHNE MOD SEKMELERİ -->
+      <nav class="sahne-sekmeler">
+        <button class="sahne-sekme-btn" data-sahne="harita">🗺️ 7 Tema Keşif Haritası</button>
+        <button class="sahne-sekme-btn aktif" data-sahne="soru">📝 Soru &amp; Konu Sahnesi</button>
+        <button class="sahne-sekme-btn" data-sahne="matbot">🤖 Öğretmen Sensin!</button>
+        <button class="sahne-sekme-btn" data-sahne="pdf">📖 Canlı PDF Kitap</button>
+      </nav>
+
+      <!-- EKRAN ÜSTÜ ÇİZİM VE GÖRSEL ARAÇ ÇUBUĞU -->
+      <div id="sahneUstuAracCubugu" class="cizim-arac-cubugu">
+        <div class="arac-grup">
+          <button id="btnSahneModSec" class="arac-btn aktif" title="Şıkları tıklama ve kaydırma modu">👆 Seç / Çöz</button>
+          <button id="btnSahneModCiz" class="arac-btn" title="Sorunun veya şeklin tam üzerine kalemle çiz">✏️ Üstüne Çiz</button>
+        </div>
+        <div id="sahneKalemGrubu" class="arac-grup pasif-araclar">
+          <button class="renk-nokta sahne-renk-btn aktif" data-renk="#1d4ed8" style="background:#1d4ed8" title="Mavi Kalem"></button>
+          <button class="renk-nokta sahne-renk-btn" data-renk="#dc2626" style="background:#dc2626" title="Kırmızı Kalem"></button>
+          <button class="renk-nokta sahne-renk-btn" data-renk="#16a34a" style="background:#16a34a" title="Yeşil Kalem"></button>
+          <button class="renk-nokta sahne-renk-btn" data-renk="#9333ea" style="background:#9333ea" title="Mor Kalem"></button>
+          <button id="btnSahneFosforlu" class="arac-btn" title="Fosforlu Kalem">🖍️ Fosforlu</button>
+          <button id="btnSahneSilgi" class="arac-btn" title="Silgi">🧽 Silgi</button>
+          <button id="btnSahneGeriAl" class="arac-btn" title="Son Çizgiyi Geri Al">↩️</button>
+          <button id="btnSahneTemizle" class="arac-btn" title="Ekran Üstü Çizimi Temizle">🗑️</button>
+        </div>
+        <div class="arac-grup sag-yasli">
+          <button id="btnIletkiToggle" class="arac-btn vurgu-arac" title="Sürüklenip döndürülebilen şeffaf açıölçeri aç/kapat">📐 Sanal İletki</button>
+          <button id="btnMiniOzetAc" class="arac-btn ozet-arac" title="Bu konunun 1 dakikalık özetini aç">📘 Mini Konu Özeti</button>
+        </div>
+      </div>
+
+      <!-- SAHNE KAPSAYICI (ÜZERİNDE ŞEFFAF CANVAS VE SANAL İLETKİ BULUNUR) -->
+      <div id="sahneKapsayici" class="sahne-kapsayici">
+
+        <!-- 1. GÖRÜNÜM: 7 TEMA KEŞİF HARİTASI -->
+        <section id="gorunumHarita" class="sahne-gorunum gizli">
+          <div class="harita-ust-ozet">
+            <div>
+              <h2>🗺️ 7 Temalı Matematik Keşif Yolculuğu</h2>
+              <p>Acele yok, süre stresi yok! Kendi hızında keşfet, ikiz sorularla ustalaş ve rozetleri topla.</p>
+            </div>
+            <div id="rozetVitrinKisa" class="rozet-vitrin-kisa"></div>
+          </div>
+          <div id="kesifHaritasiIzgara" class="kesif-haritasi-izgara"></div>
+        </section>
+
+        <!-- 2. GÖRÜNÜM: SORU VE KONU SAHNESİ -->
+        <section id="gorunumSoru" class="sahne-gorunum">
+          <div class="soru-nav-bari">
+            <div class="soru-etiket-grubu">
+              <span id="aktifTemaEtiketi" class="tema-rozet">1. TEMA</span>
+              <span id="aktifKonuEtiketi" class="konu-rozet">Açı Çeşitleri ve Açı Ölçme</span>
+              <span id="aktifSayfaEtiketi" class="sayfa-rozet">Örnek Çekirdek Soru</span>
+              <span id="ikizSoruEtiketi" class="ikiz-etiket gizli">♾️ İkiz Pekiştirme Sorusu</span>
+            </div>
+            <div class="soru-gezinme-butonlari">
+              <button id="btnOncekiSoru" class="nav-ok-btn">◀ Önceki</button>
+              <span id="soruSayacMetni" class="soru-sayac">1 / 4</span>
+              <button id="btnSonrakiSoru" class="nav-ok-btn">Sonraki ▶</button>
+            </div>
+          </div>
+
+          <!-- OTOMATİK VEYA İSTEĞE BAĞLI 1 DAKİKALIK MİNİ KONU ÖZETİ KARTI -->
+          <div id="miniKonuOzetiKarti" class="mini-ozet-karti gizli">
+            <div class="mini-ozet-baslik">
+              <span id="miniOzetBaslikMetni">📘 1 Dakikalık Mini Konu Özeti</span>
+              <button id="btnMiniOzetKapat" class="kapat-x-btn">✕</button>
+            </div>
+            <div id="miniOzetIcerik" class="mini-ozet-icerik"></div>
+            <div class="mini-ozet-alt">
+              <button id="btnOzettenIkizeGec" class="birincil-btn">💪 Şimdi Pekiştirme İkiz Sorusuyla Dene!</button>
+            </div>
+          </div>
+
+          <!-- SORU KARTI -->
+          <article id="soruKarti" class="soru-karti">
+            <div id="soruMetniAlani" class="soru-metni"></div>
+            <div id="soruGorselAlani" class="soru-gorsel-alani gizli"></div>
+            <div id="siklarAlani" class="siklar-izgara"></div>
+          </article>
+
+          <!-- CESARETLENDİRİCİ GERİ BİLDİRİM VE HATA DEDEKTİFİ KUTUSU -->
+          <div id="geriBildirimKutusu" class="geri-bildirim-kutusu gizli"></div>
+
+          <!-- ÇÖZÜM, İKİZ SORU VE 4 İŞLEM AKTARIM BUTONLARI -->
+          <div class="soru-alt-aksiyonlar">
+            <button id="btnCozumuGor" class="aksiyon-btn cozum-btn">💡 Adım Adım Çözümü Gör</button>
+            <button id="btnIkizSoru" class="aksiyon-btn ikiz-btn">♾️ Bana Bunun İkizini Sor</button>
+            <button id="btnSoruyuTahtayaAktar" class="aksiyon-btn tahta-aktar-btn gizli">🧮 İşlemi Sağ Tahtada Çöz</button>
+          </div>
+
+          <!-- ADIM ADIM ÇÖZÜM KARTI -->
+          <div id="cozumKarti" class="cozum-karti gizli"></div>
+        </section>
+
+        <!-- 3. GÖRÜNÜM: ŞİMDİ ÖĞRETMEN SENSİN! (MATBOT'UN HATASINI BUL) -->
+        <section id="gorunumMatbot" class="sahne-gorunum gizli">
+          <div class="matbot-ust-bar">
+            <div class="matbot-avatar-kutu">
+              <div class="matbot-ikon">🤖</div>
+              <div>
+                <h3>Şimdi Öğretmen Sensin! — MatBot'un Hatasını Yakala</h3>
+                <p id="matbotKonusma">Öğretmenim! Çözümümde tek bir kural veya basamak hatası yaptım. Hatalı adımı tıklayıp bana doğrusunu öğretir misin?</p>
+              </div>
+            </div>
+            <div id="matbotGorevListesi" class="matbot-gorev-secici"></div>
+          </div>
+
+          <div class="matbot-calisma-karti">
+            <div id="matbotSoruAlani" class="matbot-soru-baslik"></div>
+            <div id="matbotGorselAlani" class="soru-gorsel-alani gizli"></div>
+            <p class="matbot-yonerge">👇 Aşağıdaki çözüm adımlarını incele ve <strong>hatalı olan adıma tıkla:</strong></p>
+            <div id="matbotAdimlarAlani" class="matbot-adimlar-listesi"></div>
+            <div id="matbotDuzeltmeAlani" class="matbot-duzeltme-kutusu gizli"></div>
+          </div>
+        </section>
+
+        <!-- 4. GÖRÜNÜM: CANLI PDF KİTAP SAHNESİ -->
+        <section id="gorunumPdf" class="sahne-gorunum gizli">
+          <div class="pdf-kontrol-bari">
+            <div class="pdf-dosya-grup">
+              <label class="birincil-btn dosya-etiket-btn">
+                📂 PDF Parçası Seç
+                <input type="file" id="pdfDosyaInput" accept="application/pdf" class="gizli">
+              </label>
+              <select id="pdfTemaSecici" class="kucuk-select" title="Çözülen PDF'in ait olduğu tema">
+                <option value="1">1. Tema (Geometri)</option>
+                <option value="2">2. Tema (Doğal Sayılar)</option>
+                <option value="3">3. Tema (Çevre ve Alan)</option>
+                <option value="4">4. Tema (Kesir, Ondalık, %)</option>
+                <option value="5">5. Tema (İstatistik &amp; Grafik)</option>
+                <option value="6">6. Tema (Cebir &amp; Algoritma)</option>
+                <option value="7">7. Tema (Olasılık)</option>
+              </select>
+            </div>
+
+            <div class="pdf-optik-grup">
+              <label>Soru No:
+                <input type="number" id="pdfSoruNoInput" value="1" min="1" max="500" class="kucuk-sayi-input">
+              </label>
+              <label title="İstersen cevap anahtarını 1:B, 2:D, 3:A veya BDAC şeklinde yazabilirsin">
+                Cevap Anahtarı:
+                <input type="text" id="pdfAnahtarInput" placeholder="Örn: 1:B, 2:D veya BDAC" class="anahtar-input">
+              </label>
+              <div class="optik-siklar">
+                <button class="optik-btn" data-sik="A">A</button>
+                <button class="optik-btn" data-sik="B">B</button>
+                <button class="optik-btn" data-sik="C">C</button>
+                <button class="optik-btn" data-sik="D">D</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="pdfDurumBilgisi" class="pdf-durum-bilgisi gizli"></div>
+
+          <div id="pdfSahneAlani" class="pdf-sahne-alani">
+            <div id="pdfBosDurum" class="pdf-bos-durum">
+              <div class="buyuk-sembol">📘</div>
+              <h3>Canlı PDF Kitap Sahnesi Hazır!</h3>
+              <p>Bilgisayarındaki soru bankası PDF parçasını yukarıdan seç. Sol ekranda kitabı görüntülerken üstteki <strong>"✏️ Üstüne Çiz"</strong> kalemiyle şekillerin üzerine işlem yapabilir, <strong>"📐 Sanal İletki"</strong> ile açıları ölçebilir ve sağdaki <strong>Alt Alta 4 İşlem</strong> tahtasını kullanabilirsin.</p>
+            </div>
+            <iframe id="pdfGoruntuleyici" class="pdf-iframe gizli" title="PDF Soru Bankası Sahnesi"></iframe>
+          </div>
+        </section>
+
+        <!-- ŞEFFAF EKRAN ÜSTÜ ÇİZİM KATMANI (CANVAS 1) -->
+        <canvas id="sahneCizimCanvas" class="sahne-cizim-canvas pasif-canvas"></canvas>
+
+        <!-- SÜRÜKLENİP DÖNDÜRÜLEBİLEN ŞEFFAF SANAL İLETKİ (AÇIÖLÇER) -->
+        <div id="sanalIletkiKatmani" class="sanal-iletki-katmani gizli">
+          <div class="iletki-kontrol-etiketi">
+            <span id="iletkiDereceOkuma">🎯 Ölçüm Kolu: 52°</span>
+            <button id="btnIletkiSolDondur" title="1° Sola Döndür">↺</button>
+            <button id="btnIletkiSifirla" title="İletkiyi Yatay Sıfırla">0°</button>
+            <button id="btnIletkiSagDondur" title="1° Sağa Döndür">↻</button>
+            <button id="btnIletkiKapat" title="İletkiyi Kapat">✕</button>
+          </div>
+          <svg id="iletkiSvg" viewBox="0 0 320 320" width="320" height="320">
+            <g id="iletkiGovdeGrubu"></g>
+            <g id="iletkiOlcumKoluGrubu"></g>
+          </svg>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- SAĞ AÇILIR/KAPANIR AKILLI 4 İŞLEM, GÖRSEL LAB VE KARALAMA PANELİ -->
+    <aside id="sagPanel" class="sag-panel">
+      <div class="sag-sekmeler">
+        <button class="sag-sekme-btn aktif" data-sag-sekme="islem">🔢 Alt Alta 4 İşlem</button>
+        <button class="sag-sekme-btn" data-sag-sekme="lab">🧪 Görsel Lab</button>
+        <button class="sag-sekme-btn" data-sag-sekme="karalama">✏️ Karalama</button>
+      </div>
+
+      <!-- SAĞ SEKME 1: AKILLI ALT ALTA 4 İŞLEM ÇALIŞMA SAYFASI -->
+      <div id="icerikIslem" class="sag-icerik">
+        <div class="islem-giris-kutusu">
+          <label for="dortIslemGirdi">Yan yana işlemi yaz, basamaklar otomatik dizilsin:</label>
+          <div class="islem-input-satiri">
+            <input type="text" id="dortIslemGirdi" placeholder="Örn: 34578 - 2345 veya 134 * 25">
+            <button id="btnIslemOlustur" class="birincil-btn">Alt Alta Diz</button>
+          </div>
+          <div class="hazir-ornek-etiketler">
+            <span>Örnekler:</span>
+            <button class="ornek-islem-cip" data-islem="4895 + 678">4895 + 678</button>
+            <button class="ornek-islem-cip" data-islem="34578 - 2345">34578 - 2345</button>
+            <button class="ornek-islem-cip" data-islem="134 * 25">134 × 25</button>
+            <button class="ornek-islem-cip" data-islem="945 / 5">945 ÷ 5</button>
+          </div>
+        </div>
+
+        <div id="islemYonBilgisi" class="islem-yon-bilgisi">
+          ⬅️ İmleç birler basamağından başlayarak <strong>SAĞDAN SOLA</strong> otomatik ilerler. Doğru rakam yeşil, hatalı rakam mercan rengi olur.
+        </div>
+
+        <div id="altAltaIslemAlani" class="alt-alta-islem-defteri"></div>
+        <div id="islemDurumMesaji" class="islem-durum-mesaji gizli"></div>
+      </div>
+
+      <!-- SAĞ SEKME 2: CANLI GÖRSEL MATEMATİK LABORATUVARI -->
+      <div id="icerikLab" class="sag-icerik gizli">
+        <!-- Araç 1: Sanal İletki Kontrolü -->
+        <div class="lab-karti">
+          <h4>📐 Şeffaf Sanal İletki (Açıölçer)</h4>
+          <p class="lab-aciklama">Sorudaki açının köşesine merkez noktasını sürükle, taban çizgisini döndür ve kırmızı ölçüm koluyla açıyı ölç.</p>
+          <div class="lab-satir">
+            <button id="btnLabIletkiAc" class="birincil-btn kucuk-btn">📐 Sahneye Çıkar / Gizle</button>
+            <label class="range-etiket">Döndür:
+              <input type="range" id="iletkiAciSlider" min="-180" max="180" value="0">
+            </label>
+          </div>
+        </div>
+
+        <!-- Araç 2: Canlı Kesir, Ondalık ve Yüzde Çubuğu -->
+        <div class="lab-karti">
+          <div class="lab-baslik-satir">
+            <h4>🍫 Canlı Kesir • Ondalık • Yüzde Çubuğu</h4>
+            <button id="btnKesirSifirla" class="mini-etiket-btn">Temizle</button>
+          </div>
+          <div class="lab-satir">
+            <label>Payda (Bölme Sayısı):
+              <select id="kesirPaydaSec" class="kucuk-select">
+                <option value="2">2 Eş Parça</option>
+                <option value="4" selected>4 Eş Parça</option>
+                <option value="5">5 Eş Parça</option>
+                <option value="8">8 Eş Parça</option>
+                <option value="10">10 Eş Parça</option>
+                <option value="12">12 Eş Parça</option>
+                <option value="20">20 Eş Parça</option>
+              </select>
+            </label>
+          </div>
+          <p class="lab-aciklama">Dilimlere tıklayarak boya veya boyayı kaldır:</p>
+          <div id="kesirCubuguAlani" class="kesir-cubugu- kapsayici"></div>
+          <div id="kesirGosterimBilgi" class="kesir-esitlik-paneli"></div>
+        </div>
+
+        <!-- Araç 3: Birim Kareli Alan ve Çevre Izgarası -->
+        <div class="lab-karti">
+          <div class="lab-baslik-satir">
+            <h4>🟩 Birim Kareli Alan &amp; Çevre Izgarası</h4>
+            <div class="mini-grup">
+              <button class="mini-etiket-btn izgara-hazir-btn" data-en="4" data-boy="3">4×3</button>
+              <button class="mini-etiket-btn izgara-hazir-btn" data-en="6" data-boy="4">6×4</button>
+              <button id="btnIzgaraTemizle" class="mini-etiket-btn">Temizle</button>
+            </div>
+          </div>
+          <p class="lab-aciklama">Birim kareleri tıklayarak/sürükleyerek boya, alan ve çevre anında hesaplansın:</p>
+          <div id="alanCevreIzgara" class="birim-kare-izgara"></div>
+          <div class="izgara-sonuc-satiri">
+            <div class="olcu-kutu alan-kutu">Alan: <strong id="izgaraAlanDeger">0</strong> br²</div>
+            <div class="olcu-kutu cevre-kutu">Çevre: <strong id="izgaraCevreDeger">0</strong> br</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAĞ SEKME 3: KARELİ / BOŞ KARALAMA DEFTERİ (CANVAS 2) -->
+      <div id="icerikKaralama" class="sag-icerik gizli">
+        <div class="karalama-arac-bari">
+          <select id="karalamaZeminSec" class="kucuk-select" title="Defter Zemini">
+            <option value="kareli">Kareli Defter</option>
+            <option value="noktali">Noktalı Zemin</option>
+            <option value="bos">Boş Sayfa</option>
+          </select>
+          <button class="renk-nokta karalama-renk-btn aktif" data-renk="#0f172a" style="background:#0f172a" title="Koyu Kalem"></button>
+          <button class="renk-nokta karalama-renk-btn" data-renk="#2563eb" style="background:#2563eb" title="Mavi Kalem"></button>
+          <button class="renk-nokta karalama-renk-btn" data-renk="#dc2626" style="background:#dc2626" title="Kırmızı Kalem"></button>
+          <button class="renk-nokta karalama-renk-btn" data-renk="#16a34a" style="background:#16a34a" title="Yeşil Kalem"></button>
+          <button id="btnKaralamaFosforlu" class="arac-btn kucuk-arac" title="Fosforlu Kalem">🖍️</button>
+          <button id="btnKaralamaSilgi" class="arac-btn kucuk-arac" title="Silgi">🧽</button>
+          <button id="btnKaralamaGeriAl" class="arac-btn kucuk-arac" title="Geri Al">↩️</button>
+          <button id="btnKaralamaTemizle" class="arac-btn kucuk-arac" title="Sayfayı Temizle">🗑️</button>
+        </div>
+        <div id="karalamaZeminKapsayici" class="karalama-kapsayici zemin-kareli">
+          <canvas id="karalamaCanvas"></canvas>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- VELİ GELİŞİM KARNESİ MODALI -->
+  <div id="veliKarnesiModal" class="modal-arka-plan gizli">
+    <div class="modal-pencere">
+      <div class="modal-baslik">
+        <h2>👨‍👦 Veli Gelişim ve Kazanım Karnesi</h2>
+        <button id="btnVeliKapat" class="kapat-x-btn">✕</button>
+      </div>
+      <div class="modal-govde">
+        <div id="veliOzetKartlari" class="veli-ozet-izgara"></div>
+
+        <h3>📊 7 Tema Bazında Başarı Tablosu</h3>
+        <div class="tablo-sarmal">
+          <table class="veli-tablo">
+            <thead>
+              <tr>
+                <th>Tema</th>
+                <th>Çözülen</th>
+                <th>Doğru</th>
+                <th>Yanlış</th>
+                <th>İkiz Pekiştirme</th>
+                <th>Başarı Yüzdesi</th>
+              </tr>
+            </thead>
+            <tbody id="veliTemaTablosu"></tbody>
+          </table>
+        </div>
+
+        <div class="veli-alt-iki-sutun">
+          <div class="veli-kutu">
+            <h3>🔍 Tekrar Edilmesi Önerilen Konular</h3>
+            <ul id="veliTekrarListesi" class="veli-liste"></ul>
+          </div>
+          <div class="veli-kutu">
+            <h3>🏅 Kazanılan Rozetler</h3>
+            <div id="veliRozetListesi" class="veli-rozet-izgara"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-alt">
+        <button id="btnIlerlemeSifirla" class="tehlike-btn">🗑️ Tüm İstatistikleri Sıfırla</button>
+        <div class="modal-sag-grup">
+          <button id="btnModalYedekIndir" class="birincil-btn">📦 Yedek İndir (.json)</button>
+          <button id="btnModalKapatAlt" class="ikincil-btn">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA MOTOR VE TAHTA SCRİPTİ -->
+  <script src="motor_ve_tahta.js"></script>
+  <script src="tema1_paket1.js"></script>
+  <script src="tema1_paket2.js"></script>
+  <script src="tema2_paket1.js"></script>
+  <script src="tema2_paket2.js"></script>
+  <script src="tema3_paket1.js"></script>
+  <script src="tema4_paket1.js"></script>
+  <script src="tema4_paket2.js"></script>
+  <script src="tema5_paket1.js"></script>
+  <script src="tema6_paket1.js"></script>
+  <script src="tema6_paket2.js"></script>
+  <script src="tema7_paket1.js"></script>
+  <script src="sinav_ve_formul_ussu.js"></script>
+
+  <!-- İLERLEYEN ADIMLARDA EKLENECEK SORU MODÜLLERİ BURAYA BAĞLANACAK -->
+  <!-- Örnek: <script src="tema1_paket1.js"></script> -->
+</body>
+</html>
