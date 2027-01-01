@@ -645,8 +645,43 @@
    * -------------------------------------------------------------------------- */
   const MATBOT_GOREVLERI = [
     {
+      id: 'matbot_t1_1',
+      temaNo: 1,
+      baslik: '1. Tema • Görev 1: Işın Sembolünde Başlangıç Noktası Dedektifliği',
+      temaEtiket: '1. TEMA • Nokta, Doğru, Doğru Parçası ve Işın',
+      soruAciklama: 'MatBot, **L noktasından başlayıp K yönünde sonsuza uzanan** ışını sembolle **[KL** olarak yazdı! Hatalı adımı bulup MatBot’a doğrusunu öğretir misin?',
+      svg: `<svg viewBox="0 0 380 95" class="soru-svg"><defs><marker id="mbOk1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/></marker></defs><line x1="295" y1="45" x2="75" y2="45" stroke="#1d4ed8" stroke-width="3.2" marker-end="url(#mbOk1)"/><circle cx="125" cy="45" r="4.5" fill="#0f172a"/><circle cx="295" cy="45" r="5" fill="#dc2626"/><text x="125" y="74" text-anchor="middle" font-weight="800" font-size="16">K</text><text x="295" y="74" text-anchor="middle" font-weight="800" font-size="16">L</text></svg>`,
+      adimlar: [
+        { no: 1, metin: '1. Adım: Şeklin bir ucu kapalı (sabit), diğer ucu okla sonsuza uzandığı için bu şeklin bir "ışın" olduğunu belirledim.', hataliMi: false, ipucu: 'Doğru! Tek ucu sınırlı, diğer ucu sınırsız uzayan geometrik şekil ışındır.' },
+        { no: 2, metin: '2. Adım: Soldan sağa okuma alışkanlığıyla önce soldaki K harfini yazdım ve başına kapalı parantez koyup [KL dedim.', hataliMi: true, duzeltmeSorusu: 'Tam isabet Öğretmenim! Işın sembolü yazılırken altın kural nedir?', duzeltmeSecenekleri: [
+          { metin: 'Kapalı parantez "[" her zaman BAŞLANGIÇ noktasına konur! Başlangıç L olduğu için ışın [LK (veya KL]) şeklinde gösterilmelidir.', dogru: true },
+          { metin: 'Her iki tarafa da köşeli parantez koyup [KL] yazmalıydı.', dogru: false },
+          { metin: 'Hiç parantez kullanmadan sadece KL yazmalıydı.', dogru: false }
+        ] },
+        { no: 3, metin: '3. Adım: Ok ucu K tarafında olduğu için K yönünün sonsuza gittiğini kontrol ettim.', hataliMi: false, ipucu: 'K yönünün sonsuza gittiği doğru; hata sembolü yazarken K’yi başlangıç gibi kapatmasında!' }
+      ]
+    },
+    {
+      id: 'matbot_t1_2',
+      temaNo: 1,
+      baslik: '1. Tema • Görev 2: Doğrusal Açıda Gizli Dik Açıyı Unutma',
+      temaEtiket: '1. TEMA • Açı Çeşitleri ve Doğruların Oluşturduğu Açılar',
+      soruAciklama: 'Şekilde K, O, L noktaları doğrusaldır, **[OM ⊥ [ON** ve **s(KOM) = 52°** verilmiştir. MatBot **s(NOL)** açısını **128°** buldu! Hangi adımda hata yaptı?',
+      svg: uretAcilarSVG(52),
+      adimlar: [
+        { no: 1, metin: '1. Adım: K, O ve L noktaları aynı doğru üzerinde olduğu için doğru açının tamamına 180° dedim.', hataliMi: false, ipucu: 'Doğru açının ölçüsü 180°’dir; bu adım hatasız!' },
+        { no: 2, metin: '2. Adım: Verilen 52°’yi doğrudan 180°’den çıkardım: 180° − 52° = 128° olarak s(NOL) açısını buldum.', hataliMi: true, duzeltmeSorusu: 'Harika yakaladın! MatBot ortadaki hangi bilgiyi gözden kaçırdı?', duzeltmeSecenekleri: [
+          { metin: 'Ortadaki diklik sembolü s(MON) = 90° demektir! 52° + 90° = 142° toplamını 180°’den çıkarıp 38° bulmalıydı.', dogru: true },
+          { metin: '180° yerine 360° tam açıdan 52° çıkarmalıydı.', dogru: false },
+          { metin: '52° ile 90°’yi birbirinden çıkarıp 38° yerine 52° almalıydı.', dogru: false }
+        ] },
+        { no: 3, metin: '3. Adım: 180 − 52 çıkarma işlemini basamak basamak kontrol ettim (128).', hataliMi: false, ipucu: 'Çıkarma işleminin aritmetiği doğru ama 90°’lik dik açıyı hiç hesaba katmadığı için önceki adım hatalı!' }
+      ]
+    },
+    {
       id: 'matbot_1',
-      baslik: 'Görev 1: Çarpma İşleminde Basamak Kaydırma Dedektifliği',
+      temaNo: 2,
+      baslik: '2. Tema • Görev 3: Çarpmada Basamak Kaydırma Dedektifliği',
       temaEtiket: '2. TEMA • Doğal Sayılarla Çarpma',
       soruAciklama: 'MatBot tahtada **143 × 24** işlemini alt alta çözdü ve sonucu **858** buldu! Ama bir adımda kural hatası yaptı. Hatalı olan adımı tıklayıp MatBot’a doğru kuralı öğretir misin?',
       svg: '',
@@ -683,8 +718,26 @@
       ]
     },
     {
+      id: 'matbot_t2_2',
+      temaNo: 2,
+      baslik: '2. Tema • Görev 4: Bölmede "Ara Sıfır" Kuralı Hatası',
+      temaEtiket: '2. TEMA • Doğal Sayılarla Bölme',
+      soruAciklama: 'MatBot **836 ÷ 4** bölme işlemini yaparken bölümü **29** buldu! Oysa `29 × 4 = 116` eder! MatBot hangi adımda hata yaptı?',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: En soldaki 8’in içinde 4’ü aradım: 2 kere var dedim (2 × 4 = 8, kalan 0) ve bölüme 2 yazdım.', hataliMi: false, ipucu: 'İlk basamak bölmesi (8 ÷ 4 = 2, kalan 0) tamamen doğru!' },
+        { no: 2, metin: '2. Adım: Yukarıdan 3 rakamını indirdim; 3’ün içinde 4 olmadığı için bölüme hiçbir şey yazmadan hemen 6’yı da yanına indirdim ve 36 ÷ 4 = 9 yazıp bölümü 29 buldum.', hataliMi: true, duzeltmeSorusu: 'Süper yakaladın! Bölmede yukarıdan indirilen rakamda bölen yoksa kural nedir?', duzeltmeSecenekleri: [
+          { metin: 'Yukarıdan indirilen 3’ün içinde 4 yoksa ikinci rakamı (6’yı) indirmeden önce bölüme mutlaka "0" yazılır! Doğru bölüm 209 olmalıdır.', dogru: true },
+          { metin: 'Bölümün en sonuna iki tane sıfır ekleyip 2900 yazmalıydı.', dogru: false },
+          { metin: '836 sayısını sağdan sola doğru bölmeliydi.', dogru: false }
+        ] },
+        { no: 3, metin: '3. Adım: 36 − 36 = 0 kalanını bulup bölmeyi tamamladım.', hataliMi: false, ipucu: '36 ÷ 4 = 9 işlemi doğru; asıl hata bir önceki adımda bölüme ara sıfırı koymayı unutmasında!' }
+      ]
+    },
+    {
       id: 'matbot_2',
-      baslik: 'Görev 2: Dikdörtgende Çevreden Alana Geçiş Hatası',
+      temaNo: 3,
+      baslik: '3. Tema • Görev 5: Dikdörtgende Çevreden Alana Geçiş Hatası',
       temaEtiket: '3. TEMA • Dikdörtgenin Çevresi ve Alanı',
       soruAciklama: 'MatBot, **kısa kenarı 6 cm** ve **çevresi 36 cm** olan dikdörtgenin alanını bulmaya çalışırken bir adımda hata yaptı. Hatalı adımı bulup düzeltir misin?',
       svg: uretDikdortgenSVG(6, 12, 'Çevre = 36 cm'),
@@ -712,6 +765,151 @@
           hataliMi: false,
           ipucu: 'MatBot burada kendi bulduğu sayıları çarpmış; asıl kavram yanılgısı uzun kenarı bulduğu bir önceki adımda!'
         }
+      ]
+    },
+    {
+      id: 'matbot_t3_2',
+      temaNo: 3,
+      baslik: '3. Tema • Görev 6: Köşeden Kare Kesilince Çevre Değişir mi?',
+      temaEtiket: '3. TEMA • Çevre ve Alan Problemleri',
+      soruAciklama: 'Kenarları **10 cm ve 8 cm** olan dikdörtgen kartonun **bir köşesinden** kenarı **3 cm** olan kare kesilip atılıyor. MatBot kalan şeklin hem alanının hem çevresinin azaldığını söyledi! Hangi adımda yanıldı?',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: Başlangıçta kartonun alanı 10 × 8 = 80 cm², çevresi 2 × (10 + 8) = 36 cm’dir.', hataliMi: false, ipucu: 'Başlangıçtaki alan (80 cm²) ve çevre (36 cm) hesapları tamamen doğru!' },
+        { no: 2, metin: '2. Adım: Köşeden 3×3 = 9 cm²’lik kare kesildiği için yeni alan 80 − 9 = 71 cm² olur (alan azalır).', hataliMi: false, ipucu: 'Kesilip atılan parça yüzeyi küçülttüğü için alanın 71 cm²’ye düştüğü doğru!' },
+        { no: 3, metin: '3. Adım: Köşeden 3 cm’lik kare gittiği için çevresi de karenin çevresi kadar (12 cm) azalır ve 36 − 12 = 24 cm olur dedim.', hataliMi: true, duzeltmeSorusu: 'Müthişsin Öğretmenim! Dikdörtgenin köşesinden kare kesildiğinde çevreye ne olur?', duzeltmeSecenekleri: [
+          { metin: 'Köşeden eksilen iki adet 3 cm’lik kenarın yerine içerde yeni iki adet 3 cm’lik kenar oluşur; bu yüzden ÇEVRE DEĞİŞMEZ, yine 36 cm kalır!', dogru: true },
+          { metin: 'Çevre 12 cm azalmak yerine 12 cm artıp 48 cm olur.', dogru: false },
+          { metin: 'Alan da çevre de hiç değişmez.', dogru: false }
+        ] }
+      ]
+    },
+    {
+      id: 'matbot_t4_1',
+      temaNo: 4,
+      baslik: '4. Tema • Görev 7: Denk Kesirde Toplama Yanılgısı',
+      temaEtiket: '4. TEMA • Denk Kesirler',
+      soruAciklama: 'MatBot **5/8** kesrine denk ve paydası **24** olan kesri bulurken sonucu **21/24** buldu! Hangi adımda kural hatası yaptı?',
+      svg: uretKesirModeliSVG(8, 5, 4),
+      adimlar: [
+        { no: 1, metin: '1. Adım: Modelde 8 eş parçadan 5’i boyalı olduğu için kesri 5/8 olarak yazdım.', hataliMi: false, ipucu: '5/8 kesri modelle birebir uyumlu, bu adım doğru!' },
+        { no: 2, metin: '2. Adım: Payda 8’den 24’e çıkarken "8 + 16 = 24" yani +16 eklendiğini gördüm; ben de paya +16 ekleyip 5 + 16 = 21/24 dedim.', hataliMi: true, duzeltmeSorusu: 'Tam isabet! Denk kesir elde etmenin doğru kuralı nedir?', duzeltmeSecenekleri: [
+          { metin: 'Denk kesirlerde pay ve paydaya sayı EKLENMEZ; aynı sayıyla ÇARPILIR (genişletilir)! 8 × 3 = 24 olduğu için 5 × 3 = 15/24 olmalıdır.', dogru: true },
+          { metin: 'Paya 16 eklemek yerine paydan 3 çıkarmalıydı.', dogru: false },
+          { metin: 'Sadece paydayı 24 yapıp payı 5 olarak bırakmalıydı (5/24).', dogru: false }
+        ] }
+      ]
+    },
+    {
+      id: 'matbot_t4_2',
+      temaNo: 4,
+      baslik: '4. Tema • Görev 8: Ondalık Gösterim Sıralama Tuzakları',
+      temaEtiket: '4. TEMA • Kesir, Ondalık ve Yüzde Karşılaştırma',
+      soruAciklama: 'MatBot **0,4** ile **0,38** ondalık sayılarını karşılaştırırken **"0,38 > 0,4"** yazdı! MatBot’un yanılgısı hangi adımda?',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: Önce her iki sayının virgülden önceki tam kısımlarına baktım; ikisi de 0 tam olduğu için eşit dedim.', hataliMi: false, ipucu: 'Önce tam kısımları karşılaştırmak tamamen doğru bir strateji!' },
+        { no: 2, metin: '2. Adım: Virgülden sonraki sayılara baktım; birinde 38 diğerinde 4 yazdığı ve 38 > 4 olduğu için 0,38 > 0,4 dedim.', hataliMi: true, duzeltmeSorusu: 'Harika yakaladın! Virgülden sonraki basamak sayıları farklıyken nasıl karşılaştırılır?', duzeltmeSecenekleri: [
+          { metin: 'Ondalık kısmın sağına sıfır eklenerek basamaklar eşitlenir: 0,4 = 0,40 (%40) olduğu için 0,40 > 0,38 (yani 0,4 > 0,38) olur!', dogru: true },
+          { metin: 'Basamak sayısı fazla olan ondalık sayı her zaman daha büyüktür.', dogru: false },
+          { metin: '0,4 sayısı %4’e, 0,38 sayısı %38’e eşittir.', dogru: false }
+        ] }
+      ]
+    },
+    {
+      id: 'matbot_t5_1',
+      temaNo: 5,
+      baslik: '5. Tema • Görev 9: Grafik ve Tabloda Ölçek Uyarısını Unutma',
+      temaEtiket: '5. TEMA • Nokta Grafiği ve Veri Görselleştirme',
+      soruAciklama: 'Altında **"(Her nokta 40 kitabı göstermektedir)"** yazan bir nokta grafiğinde Masal sütununda **6 nokta**, Roman sütununda **9 nokta** vardır. MatBot toplam kitap sayısını **15** buldu!',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: Masal sütunundaki 6 nokta ile Roman sütunundaki 9 noktayı sayıp toplam 15 nokta olduğunu buldum.', hataliMi: false, ipucu: '6 + 9 = 15 toplam nokta sayısı olarak doğru sayılmış!' },
+        { no: 2, metin: '2. Adım: Nokta sayısı 15 olduğu için kütüphanede toplam 15 kitap vardır dedim.', hataliMi: true, duzeltmeSorusu: 'Süper dikkat! MatBot grafikteki hangi kritik bilgiyi atladı?', duzeltmeSecenekleri: [
+          { metin: 'Ölçek bilgisini! Her nokta 40 kitabı temsil ettiği için 15 × 40 = 600 kitap vardır demeliydi.', dogru: true },
+          { metin: '9’dan 6’yı çıkarıp 3 kitap vardır demeliydi.', dogru: false },
+          { metin: '40’ı 15’e bölmeliydi.', dogru: false }
+        ] }
+      ]
+    },
+    {
+      id: 'matbot_t5_2',
+      temaNo: 5,
+      baslik: '5. Tema • Görev 10: Sıfırdan Başlamayan Yanıltıcı Grafik',
+      temaEtiket: '5. TEMA • Yanlış Yorumlamaya Yol Açan Grafikler',
+      soruAciklama: 'Sayı ekseni **0 yerine 100’den başlayan** bir sütun grafiğinde A şirketinin satışı **120**, B şirketinin satışı **140** gösteriliyor. MatBot sütun boylarına bakıp **"B’nin satışı A’nın 2 katıdır"** dedi!',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: Grafikte A sütununun 120 hizasında, B sütununun 140 hizasında olduğunu okudum.', hataliMi: false, ipucu: 'Eksen üzerindeki 120 ve 140 değerlerini doğru okumuş!' },
+        { no: 2, metin: '2. Adım: Eksen 100’den başladığı için A sütununun çizim boyu 20 birim, B’nin çizim boyu 40 birim görünüyordu; boyu 2 kat olduğu için B’nin satışı A’nın 2 katıdır dedim.', hataliMi: true, duzeltmeSorusu: 'Harikasın Öğretmenim! Yanıltıcı grafiklerde tuzağa düşmemek için ne yapılmalı?', duzeltmeSecenekleri: [
+          { metin: 'Eksen 0’dan başlamadığında sütun boyları yanıltıcıdır! Gerçek değerlere bakılmalıdır: 140 sayısı 120’nin iki katı (240) değil, sadece 20 fazlasıdır.', dogru: true },
+          { metin: 'Her zaman eksendeki sayılara değil, sütunun cetvelle ölçülen boyuna bakılmalıdır.', dogru: false },
+          { metin: '120 ile 140 toplanıp 260 ikiye bölünmelidir.', dogru: false }
+        ] }
+      ]
+    },
+    {
+      id: 'matbot_t6_1',
+      temaNo: 6,
+      baslik: '6. Tema • Görev 11: Bir Sayının Küpünde "Taban × Üs" Yanılgısı',
+      temaEtiket: '6. TEMA • Bir Sayının Karesi ve Küpü',
+      soruAciklama: 'MatBot **4³ + 5²** işlemini çözerken sonucu **22** buldu! Hangi adımda üslü sayı kuralını karıştırdı?',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: İşlem önceliğine göre toplamadan önce üslü ifadelerin değerini hesaplamam gerektiğini belirledim.', hataliMi: false, ipucu: 'Önce üslü ifadelerin hesaplanması kuralı tamamen doğru!' },
+        { no: 2, metin: '2. Adım: 4³ = 4 × 3 = 12 ve 5² = 5 × 2 = 10 olarak hesaplayıp 12 + 10 = 22 buldum.', hataliMi: true, duzeltmeSorusu: 'Tam isabet! Bir sayının karesi ve küpü gerçekte nasıl hesaplanır?', duzeltmeSecenekleri: [
+          { metin: 'Taban ile üs çarpılmaz; taban üs sayısı kadar YAN YANA ÇARPILIR! 4³ = 4×4×4 = 64 ve 5² = 5×5 = 25 olduğundan sonuç 64 + 25 = 89 olur.', dogru: true },
+          { metin: '4³ = 3×3×3×3 = 81 ve 5² = 2×2×2×2×2 = 32 olmalıydı.', dogru: false },
+          { metin: 'Önce 4 ile 5 toplanıp 9⁵ hesaplanmalıydı.', dogru: false }
+        ] }
+      ]
+    },
+    {
+      id: 'matbot_t6_2',
+      temaNo: 6,
+      baslik: '6. Tema • Görev 12: İşlem Önceliği Sırası Dedektifliği',
+      temaEtiket: '6. TEMA • İşlem Önceliği',
+      soruAciklama: 'MatBot **30 − 6 × 4 + 8** işlemini çözerken sonucu **104** buldu! Hangi adımda işlem önceliği sırasını bozdu?',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: İşlemde parantez ve üslü ifade olmadığını kontrol ettim.', hataliMi: false, ipucu: 'Doğru, bu ifadede üs veya parantez bulunmuyor.' },
+        { no: 2, metin: '2. Adım: En soldan başlayıp önce 30 − 6 = 24 çıkardım, sonra 24 × 4 = 96 çarpıp 8 ekleyerek 104 buldum.', hataliMi: true, duzeltmeSorusu: 'Süper yakaladın! Parantez yoksa çıkarma mı önce yapılır, çarpma mı?', duzeltmeSecenekleri: [
+          { metin: 'Çarpma işlemi toplama ve çıkarmadan ÖNCE yapılır! Önce 6 × 4 = 24 bulunur, sonra soldan sağa 30 − 24 + 8 = 14 hesaplanır.', dogru: true },
+          { metin: 'Önce 4 + 8 = 12 toplanıp 6 ile çarpılmalıydı.', dogru: false },
+          { metin: 'İşlemler her zaman sağdan sola doğru yapılmalıdır.', dogru: false }
+        ] }
+      ]
+    },
+    {
+      id: 'matbot_t7_1',
+      temaNo: 7,
+      baslik: '7. Tema • Görev 13: İmkânsız Olay ile Az Olasılıklı Olay Farkı',
+      temaEtiket: '7. TEMA • Veriden Olasılığa',
+      soruAciklama: 'İçinde **8 Kırmızı, 5 Mavi ve 2 Sarı** özdeş top bulunan kutudan rastgele bir top çekiliyor. MatBot **"Siyah top çekilmesi az olasılıklı bir olaydır"** dedi!',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: Kutuda toplam 8 + 5 + 2 = 15 top olduğunu ve en fazla kırmızı top bulunduğunu belirledim.', hataliMi: false, ipucu: 'Toplam 15 top olduğu ve kırmızının en fazla olasılıklı olduğu doğru!' },
+        { no: 2, metin: '2. Adım: Kutuda hiç siyah top olmadığı için siyah gelme şansı çok düşüktür; bu yüzden "az olasılıklı olay" dedim.', hataliMi: true, duzeltmeSorusu: 'Harika dikkat! Kutuda hiç bulunmayan bir rengin çekilme olasılığı nedir?', duzeltmeSecenekleri: [
+          { metin: 'Kutuda 0 siyah top olduğu için siyah çekilmesi az olasılıklı değil, İMKÂNSIZ OLAYDIR ve olasılık değeri 0 (%0)’dır! (Az olasılıklı olan 2 adetlik Sarı toptur.)', dogru: true },
+          { metin: 'Siyah top gelmesi eşit olasılıklı (%50) bir olaydır.', dogru: false },
+          { metin: 'Siyah top gelme olasılığı 1/15’tir.', dogru: false }
+        ] }
+      ]
+    },
+    {
+      id: 'matbot_t7_2',
+      temaNo: 7,
+      baslik: '7. Tema • Görev 14: Olasılık Kesrini Yüzdeye Çevirme Hatası',
+      temaEtiket: '7. TEMA • Olasılık Değerini Kesir, Yüzde ve Ondalıkla İfade Etme',
+      soruAciklama: '**20 eş bölmeli** bir çarkın **7 bölmesi yeşil** boyalıdır. MatBot çark çevrildiğinde yeşil gelme olasılığını **%7** buldu! Hangi adımda hata yaptı?',
+      svg: '',
+      adimlar: [
+        { no: 1, metin: '1. Adım: İstenen durum sayısı 7, tüm eş durumların sayısı 20 olduğu için olasılık kesrini 7/20 yazdım.', hataliMi: false, ipucu: 'Olasılık = İstenen / Tüm Durumlar = 7/20 kesri kesinlikle doğru!' },
+        { no: 2, metin: '2. Adım: Kesrin payında 7 yazdığı için önüne doğrudan yüzde sembolü koyup %7’dir dedim.', hataliMi: true, duzeltmeSorusu: 'Müthiş yakaladın Öğretmenim! Bir kesri yüzde (%) olarak yazmak için ne gerekir?', duzeltmeSecenekleri: [
+          { metin: 'Yüzde sembolü için paydanın 100 olması şarttır! 7/20 kesrini 5 ile genişletip 35/100 = %35 bulmalıydı.', dogru: true },
+          { metin: '20 ile 7’yi toplayıp %27 yazmalıydı.', dogru: false },
+          { metin: 'Paydaya 80 ekleyip 7/100 = %7 bırakmalıydı.', dogru: false }
+        ] }
       ]
     }
   ];
@@ -807,6 +1005,15 @@
     } catch (_) {}
   }
 
+  function htmlKacis(metin) {
+    return String(metin ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function durumKaydet() {
     try {
       localStorage.setItem(KAYIT_ANAHTARI, JSON.stringify(Durum));
@@ -826,7 +1033,9 @@
     if (Durum.seri >= 3) ekle('seri_3', '🔥 3’lü Süper Seri');
     if (Durum.seri >= 5) ekle('seri_5', '🚀 5’li Roket Serisi');
     if (toplamDogru >= 10) ekle('on_soru', '🏅 10 Doğru Ustası');
+    if (toplamDogru >= 50) ekle('elli_soru', '🏆 50 Doğru Şampiyonu');
     if (Object.keys(Durum.matbotCozulen).length >= 1) ekle('matbot_hocasi', '🤖 MatBot Öğretmeni');
+    if (Object.keys(Durum.matbotCozulen).length >= 7) ekle('matbot_ustasi', '🎓 Başöğretmen (7+ MatBot)');
     durumKaydet();
     return yeniRozetler;
   }
@@ -1065,6 +1274,14 @@
       .m5-basamak-etiket { font-size: 10px; font-weight: 800; color: #64748b; text-align: center; }
       .m5-rakam-hucre {
         width: 36px; height: 38px; text-align: center; font-size: 22px; font-weight: 800; color: #0f172a;
+        position: relative;
+      }
+      .m5-rakam-hucre.m5-bozma-tiklanabilir { cursor: pointer; border-radius: 7px; transition: background 0.12s; }
+      .m5-rakam-hucre.m5-bozma-tiklanabilir:hover { background: #fef3c7; }
+      .m5-rakam-hucre.m5-uzeri-cizili { color: #94a3b8; }
+      .m5-rakam-hucre.m5-uzeri-cizili::after {
+        content: ""; position: absolute; left: 4px; right: 4px; top: 50%;
+        height: 3px; background: #ef4444; transform: rotate(-28deg); border-radius: 2px;
       }
       .m5-elde-kutu {
         width: 34px; height: 26px; text-align: center; font-size: 13px; font-weight: 800;
@@ -1313,7 +1530,7 @@
             kutular[idx + 1].select();
           }
           if (kutular.every((k) => k.value === k.dataset.beklenen)) {
-            tamamlandiMesajiEl.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-dogru" style="margin-top:10px;padding:9px 12px;font-size:13.5px;">🎉 Harika iş ${Durum.ogrenciAdi}! Tüm basamakları hatasız tamamladın!</div>`;
+            tamamlandiMesajiEl.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-dogru" style="margin-top:10px;padding:9px 12px;font-size:13.5px;">🎉 Harika iş ${htmlKacis(Durum.ogrenciAdi)}! Tüm basamakları hatasız tamamladın!</div>`;
             SesMotoru.dogruSesi();
           }
         } else {
@@ -1343,7 +1560,7 @@
   }
 
   function dortIslemSahnesiUret(ifade, defterEl, durumEl) {
-    durumEl.innerHTML = '';
+    durumEl.replaceChildren();
     const veri = akilliIslemCozumle(ifade);
     if (!veri) {
       defterEl.innerHTML = `<div style="text-align:center;color:#64748b;font-weight:600;padding:16px;">Üstteki kutuya <b>34578 - 2345</b>, <b>4895 + 678</b>, <b>134 * 25</b> veya <b>945 / 5</b> gibi bir işlem yazıp <b>Diz</b> butonuna tıkla.</div>`;
@@ -1389,11 +1606,14 @@
       }
       html += `</tr><tr><td style="font-size:11px;font-weight:800;color:#b45309;padding-right:4px;">${op === '+' ? 'Elde' : 'Boz'}</td>`;
       for (let c = 0; c < sutunSayisi; c++) {
-        html += `<td><input type="text" maxlength="2" class="m5-elde-kutu" title="Elde veya Komşudan Onluk Bozma Notu" placeholder="·"/></td>`;
+        html += `<td><input type="text" maxlength="2" class="m5-elde-kutu" data-elde-sutun="${c}" title="Elde veya Komşudan Onluk Bozma Notu" placeholder="·"/></td>`;
       }
       html += `</tr><tr><td></td>`;
       for (let c = 0; c < sutunSayisi; c++) {
-        html += `<td class="m5-rakam-hucre">${aPad[c] === ' ' ? '' : aPad[c]}</td>`;
+        const ch = aPad[c] === ' ' ? '' : aPad[c];
+        const bozSinif = (op === '-' && ch !== '') ? ' m5-bozma-tiklanabilir' : '';
+        const bozBaslik = (op === '-' && ch !== '') ? ' title="Komşudan onluk bozarken üzerini çizmek için tıkla"' : '';
+        html += `<td class="m5-rakam-hucre${bozSinif}" data-boz-sutun="${c}"${bozBaslik}>${ch}</td>`;
       }
       html += `</tr><tr><td class="m5-rakam-hucre" style="color:var(--m5-vurgu);">${op}</td>`;
       for (let c = 0; c < sutunSayisi; c++) {
@@ -1408,7 +1628,19 @@
         }
       }
       html += `</tr></table>`;
+      if (op === '-') {
+        html += `<div style="font-size:11px;color:#64748b;margin-top:6px;">💡 İpucu: Komşudan onluk bozarken üstteki rakama tıklayarak üzerini çizebilirsin.</div>`;
+      }
       defterEl.innerHTML = html;
+      defterEl.querySelectorAll('.m5-bozma-tiklanabilir').forEach((hucre) => {
+        hucre.onclick = () => {
+          const cizildi = hucre.classList.toggle('m5-uzeri-cizili');
+          if (cizildi) {
+            const kutu = defterEl.querySelector(`.m5-elde-kutu[data-elde-sutun="${hucre.dataset.bozSutun}"]`);
+            if (kutu) kutu.focus();
+          }
+        };
+      });
       kutucukKontrolBagla(defterEl, durumEl);
       return;
     }
@@ -1470,6 +1702,11 @@
           html += `</tr>`;
         });
         html += `<tr class="m5-cizgi-satir"><td colspan="${sutunSayisi + 1}"></td></tr>`;
+        html += `<tr><td style="font-size:10px;font-weight:800;color:#0369a1;" title="Ara çarpımları toplarken oluşan elde satırı">T.Elde</td>`;
+        for (let c = 0; c < sutunSayisi; c++) {
+          html += `<td><input type="text" maxlength="2" class="m5-elde-kutu" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" placeholder="·" title="Toplama eldesi"/></td>`;
+        }
+        html += `</tr>`;
       }
 
       const sonSiraMap = {};
@@ -1482,7 +1719,19 @@
         else html += `<td><input type="text" inputmode="numeric" maxlength="1" class="m5-sonuc-kutu" data-satir="toplam" data-sutun="${c}" data-sira="${sonSiraMap[c]}" data-beklenen="${rPad[c]}"/></td>`;
       }
       html += `</tr></table>`;
+      if (op === '-') {
+        html += `<div style="font-size:11px;color:#64748b;margin-top:6px;">💡 İpucu: Komşudan onluk bozarken üstteki rakama tıklayarak üzerini çizebilirsin.</div>`;
+      }
       defterEl.innerHTML = html;
+      defterEl.querySelectorAll('.m5-bozma-tiklanabilir').forEach((hucre) => {
+        hucre.onclick = () => {
+          const cizildi = hucre.classList.toggle('m5-uzeri-cizili');
+          if (cizildi) {
+            const kutu = defterEl.querySelector(`.m5-elde-kutu[data-elde-sutun="${hucre.dataset.bozSutun}"]`);
+            if (kutu) kutu.focus();
+          }
+        };
+      });
       kutucukKontrolBagla(defterEl, durumEl);
       return;
     }
@@ -1496,7 +1745,13 @@
 
       const adimlar = [];
       if (s1 < s2) {
-        adimlar.push({ bitisSutun: rakamlar.length - 1, cikarilan: '0', kalanYukaridan: String(s1), sonMu: true });
+        adimlar.push({
+          subBitisSutun: rakamlar.length - 1,
+          cikarilan: '0',
+          sonrakiBitisSutun: rakamlar.length - 1,
+          kalanYukaridan: String(s1),
+          sonMu: true
+        });
       } else {
         let idx = 0;
         let aktif = rakamlar[0];
@@ -1711,7 +1966,7 @@
             <span>5. Sınıf Matematik Keşif Üssü</span>
             <div class="m5-profil-kutu" title="Adını buradan değiştirebilirsin">
               <span>👦</span>
-              <input type="text" id="m5-ogrenci-adi" value="${Durum.ogrenciAdi}" maxlength="22" aria-label="Öğrenci Adı"/>
+              <input type="text" id="m5-ogrenci-adi" value="${htmlKacis(Durum.ogrenciAdi)}" maxlength="22" aria-label="Öğrenci Adı"/>
             </div>
           </div>
 
@@ -1987,6 +2242,12 @@
 
     soruYukle(soruNesnesi) {
       if (!soruNesnesi) return;
+      // Üst çizim canvas'ı soru içi kapsayıcıya taşındıysa silinmemesi için güvenli üst kapsayıcıya park et
+      const ustCanvasEl = document.getElementById('m5-soru-ust-canvas');
+      const soruKapsayiciEl = document.getElementById('m5-soru-kapsayici');
+      if (ustCanvasEl && soruKapsayiciEl && ustCanvasEl.parentElement !== soruKapsayiciEl) {
+        soruKapsayiciEl.insertBefore(ustCanvasEl, soruKapsayiciEl.firstChild);
+      }
       this.aktifSoru = soruNesnesi;
       const idx = TumSorular.findIndex((s) => s.id === soruNesnesi.id);
       if (idx >= 0) this.aktifSoruIndex = idx;
@@ -2110,11 +2371,12 @@
         SesMotoru.dogruSesi();
         this.konfetiPatlat();
 
+        const adTemiz = htmlKacis(Durum.ogrenciAdi);
         const tebrikMesajlari = [
-          `Harikasın ${Durum.ogrenciAdi}! Tam isabet! 🌟`,
-          `Süpersin ${Durum.ogrenciAdi}! Matematik zekân parlıyor! 🚀`,
-          `Bravo ${Durum.ogrenciAdi}! Adım adım çok sağlam gidiyorsun! 🏆`,
-          `Müthiş çözüm ${Durum.ogrenciAdi}! Tam bir matematik ustası! 🎯`
+          `Harikasın ${adTemiz}! Tam isabet! 🌟`,
+          `Süpersin ${adTemiz}! Matematik zekân parlıyor! 🚀`,
+          `Bravo ${adTemiz}! Adım adım çok sağlam gidiyorsun! 🏆`,
+          `Müthiş çözüm ${adTemiz}! Tam bir matematik ustası! 🎯`
         ];
         const mesaj = tebrikMesajlari[Math.floor(Math.random() * tebrikMesajlari.length)];
         const rozetNotu = yeniRozetler.length ? `<div style="margin-top:6px;color:#b45309;">🏅 Yeni Rozet Kazandın: <b>${yeniRozetler.join(', ')}</b></div>` : '';
@@ -2135,13 +2397,14 @@
         this.ustBariGuncelle();
         SesMotoru.yanlisSesi();
 
+        const adTemiz = htmlKacis(Durum.ogrenciAdi);
         const ipucu = (s.hataAnalizi && s.hataAnalizi[secilenHarf])
           ? s.hataAnalizi[secilenHarf]
-          : `🕵️ Hata Dedektifi: Küçük bir işlem ya da okuma detayı kaçmış olabilir ${Durum.ogrenciAdi}. Verilenleri tekrar kontrol edip diğer şıkları inceleyelim!`;
+          : `🕵️ Hata Dedektifi: Küçük bir işlem ya da okuma detayı kaçmış olabilir ${adTemiz}. Verilenleri tekrar kontrol edip diğer şıkları inceleyelim!`;
 
         bildirimEl.innerHTML = `
           <div class="m5-bildirim-kutu m5-bildirim-yanlis">
-            <div>💛 Hiç sorun değil ${Durum.ogrenciAdi}, her hata yeni bir keşiftir!</div>
+            <div>💛 Hiç sorun değil ${adTemiz}, her hata yeni bir keşiftir!</div>
             <div style="margin-top:5px;">${ipucu}</div>
           </div>`;
 
@@ -2171,7 +2434,7 @@
       const el = document.getElementById('m5-gorunum-harita');
       el.innerHTML = `
         <div style="max-width:920px;margin:0 auto 14px;background:#fff;padding:16px 20px;border-radius:16px;border:2px solid var(--m5-kenar);">
-          <h2 style="margin:0 0 6px;font-size:20px;">🗺️ ${Durum.ogrenciAdi}’ın 7 Temalı Matematik Keşif Haritası</h2>
+          <h2 style="margin:0 0 6px;font-size:20px;">🗺️ ${htmlKacis(Durum.ogrenciAdi)}’ın 7 Temalı Matematik Keşif Haritası</h2>
           <div style="font-size:14px;color:#475569;">Süre baskısı yok! Kendi hızında ilerle, soruları ve ikizlerini çözerek 7 temanın tamamında ustalaş.</div>
         </div>
         <div class="m5-harita-grid">
@@ -2214,23 +2477,44 @@
       });
     },
 
+    matbotTemaFiltre: 0,
+
     matbotCiz() {
-      const gorev = MATBOT_GOREVLERI[this.matbotIndex];
+      const filtreli = this.matbotTemaFiltre === 0
+        ? MATBOT_GOREVLERI
+        : MATBOT_GOREVLERI.filter((g) => g.temaNo === this.matbotTemaFiltre);
+      if (!filtreli.some((g) => g === MATBOT_GOREVLERI[this.matbotIndex])) {
+        const ilkIdx = MATBOT_GOREVLERI.indexOf(filtreli[0]);
+        this.matbotIndex = ilkIdx >= 0 ? ilkIdx : 0;
+      }
+      const gorev = MATBOT_GOREVLERI[this.matbotIndex] || MATBOT_GOREVLERI[0];
+      const cozulenSayisi = MATBOT_GOREVLERI.filter((g) => Durum.matbotCozulen[g.id]).length;
       const el = document.getElementById('m5-gorunum-matbot');
       el.innerHTML = `
-        <div class="m5-soru-sarmal">
+        <div class="m5-soru-sarmal" style="max-width:980px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
             <div>
-              <span style="background:#f59e0b;color:#fff;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;">🤖 ŞİMDİ ÖĞRETMEN SENSİN!</span>
+              <span style="background:#f59e0b;color:#fff;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;">🤖 ŞİMDİ ÖĞRETMEN SENSİN! (${cozulenSayisi}/${MATBOT_GOREVLERI.length} Tamamlandı)</span>
               <h3 style="margin:8px 0 2px;font-size:18px;">${gorev.baslik}</h3>
               <small style="color:#64748b;font-weight:700;">${gorev.temaEtiket}</small>
             </div>
-            <div style="display:flex;gap:6px;">
-              ${MATBOT_GOREVLERI.map((g, idx) => `
-                <button type="button" class="m5-btn ${idx === this.matbotIndex ? 'm5-btn-ana' : 'm5-btn-ikincil'}" data-matbot-sec="${idx}">
-                  Görev ${idx + 1} ${Durum.matbotCozulen[g.id] ? '✅' : ''}
-                </button>`).join('')}
-            </div>
+          </div>
+
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="m5-btn ${this.matbotTemaFiltre === 0 ? 'm5-btn-ana' : 'm5-btn-ikincil'}" style="padding:4px 9px;font-size:12px;" data-matbot-tema="0">Tümü (${MATBOT_GOREVLERI.length})</button>
+            ${[1, 2, 3, 4, 5, 6, 7].map((tNo) => `
+              <button type="button" class="m5-btn ${this.matbotTemaFiltre === tNo ? 'm5-btn-ana' : 'm5-btn-ikincil'}" style="padding:4px 9px;font-size:12px;" data-matbot-tema="${tNo}">${tNo}. Tema</button>
+            `).join('')}
+          </div>
+
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1.5px solid #e2e8f0;">
+            ${filtreli.map((g) => {
+              const gIdx = MATBOT_GOREVLERI.indexOf(g);
+              return `
+                <button type="button" class="m5-btn ${gIdx === this.matbotIndex ? 'm5-btn-altin' : 'm5-btn-ikincil'}" style="padding:5px 10px;font-size:12px;" data-matbot-sec="${gIdx}">
+                  Görev ${gIdx + 1} ${Durum.matbotCozulen[g.id] ? '✅' : ''}
+                </button>`;
+            }).join('')}
           </div>
 
           ${gorev.svg || ''}
@@ -2243,6 +2527,13 @@
           </div>
           <div id="m5-matbot-geri"></div>
         </div>`;
+
+      el.querySelectorAll('[data-matbot-tema]').forEach((b) => {
+        b.onclick = () => {
+          this.matbotTemaFiltre = Number(b.dataset.matbotTema);
+          this.matbotCiz();
+        };
+      });
 
       el.querySelectorAll('[data-matbot-sec]').forEach((b) => {
         b.onclick = () => {
@@ -2283,7 +2574,17 @@
                   this.ustBariGuncelle();
                   SesMotoru.dogruSesi();
                   this.konfetiPatlat();
-                  geri.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-dogru">🏆 <b>Teşekkürler Öğretmenim ${Durum.ogrenciAdi}!</b> MatBot hatasını sayende düzeltti ve kuralı öğrendi!</div>`;
+                  const sonrakiIdx = (this.matbotIndex + 1) < MATBOT_GOREVLERI.length ? (this.matbotIndex + 1) : 0;
+                  geri.innerHTML = `
+                    <div class="m5-bildirim-kutu m5-bildirim-dogru">
+                      <div>🏆 <b>Teşekkürler Öğretmenim ${htmlKacis(Durum.ogrenciAdi)}!</b> MatBot hatasını sayende düzeltti ve kuralı öğrendi!</div>
+                      <button type="button" class="m5-btn m5-btn-ana" id="m5-matbot-siradaki" style="margin-top:8px;">Sıradaki MatBot Görevine Geç ▶</button>
+                    </div>`;
+                  document.getElementById('m5-matbot-siradaki').onclick = () => {
+                    this.matbotIndex = sonrakiIdx;
+                    this.matbotTemaFiltre = 0;
+                    this.matbotCiz();
+                  };
                 } else {
                   SesMotoru.yanlisSesi();
                   dBtn.style.background = '#ffe4e6';
@@ -2299,7 +2600,7 @@
       // 1) Kesir / Yüzde Çubuğu
       const cubuk = document.getElementById('m5-lab-kesir-cubuk');
       const bilgi = document.getElementById('m5-lab-kesir-bilgi');
-      cubuk.innerHTML = '';
+      cubuk.replaceChildren();
       for (let i = 0; i < this.kesirPayda; i++) {
         const dilim = document.createElement('div');
         const aktif = this.kesirBoyali.has(i);
@@ -2414,11 +2715,31 @@
         .filter(([, v]) => v.toplamYanlis > 0 && v.toplamYanlis >= v.toplamDogru)
         .map(([ad, v]) => `${ad} (${v.toplamDogru} D / ${v.toplamYanlis} Y)`);
 
+      let sinavOzetHtml = '';
+      try {
+        const sinavHam = localStorage.getItem('mat5_sinav_ussu_v2');
+        if (sinavHam) {
+          const sv = JSON.parse(sinavHam) || {};
+          const tkList = Object.values(sv.testKayitlari || {});
+          const bitenler = tkList.filter((x) => x && x.tamamlandi && typeof x.puan === 'number');
+          const ortPuan = bitenler.length ? Math.round(bitenler.reduce((t, x) => t + x.puan, 0) / bitenler.length) : null;
+          const havuzSayi = Object.keys(sv.tekrarHavuzu || {}).length;
+          sinavOzetHtml = `
+            <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;">
+              <span>📊 <b>Tamamlanan Sınav:</b> ${bitenler.length} / 92</span>
+              <span>🏆 <b>Sınav Ortalaması:</b> ${ortPuan !== null ? `${ortPuan} / 100` : '—'}</span>
+              <span>⭐ <b>Tekrar Havuzu:</b> ${havuzSayi} Soru</span>
+              <span>🤖 <b>MatBot Görevleri:</b> ${Object.keys(Durum.matbotCozulen || {}).length} / ${MATBOT_GOREVLERI.length}</span>
+            </div>`;
+        }
+      } catch (_) {}
+
       ic.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:20px;">👨‍👦 Veli Gelişim Karnesi — ${Durum.ogrenciAdi}</h2>
+          <h2 style="margin:0;font-size:20px;">👨‍👦 Veli Gelişim Karnesi — ${htmlKacis(Durum.ogrenciAdi)}</h2>
           <button type="button" class="m5-btn m5-btn-ikincil" id="m5-veli-kapat">✕ Kapat</button>
         </div>
+        ${sinavOzetHtml}
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px;">
           <div style="background:#eff6ff;padding:12px;border-radius:12px;">
@@ -2485,13 +2806,25 @@
       document.getElementById('m5-veli-kapat').onclick = () => modal.classList.remove('acik');
 
       document.getElementById('m5-json-indir').onclick = () => {
-        const veriStr = JSON.stringify(Durum, null, 2);
+        let sinavVerisi = null;
+        try {
+          const sHam = localStorage.getItem('mat5_sinav_ussu_v2');
+          if (sHam) sinavVerisi = JSON.parse(sHam);
+        } catch (_) {}
+        const birlesikYedek = {
+          yedekSurumu: 2,
+          yedekTarihi: new Date().toISOString(),
+          durum: Durum,
+          sinavUssu: sinavVerisi
+        };
+        const veriStr = JSON.stringify(birlesikYedek, null, 2);
         const blob = new Blob([veriStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         const tarih = new Date().toISOString().slice(0, 10);
+        const dosyaAdTemiz = String(Durum.ogrenciAdi || 'Ogrenci').replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ_-]/g, '_');
         a.href = url;
-        a.download = `Matematik5_Yedek_${Durum.ogrenciAdi}_${tarih}.json`;
+        a.download = `Matematik5_TamYedek_${dosyaAdTemiz}_${tarih}.json`;
         a.click();
         URL.revokeObjectURL(url);
       };
@@ -2503,13 +2836,22 @@
         ok.onload = () => {
           try {
             const yuklenen = JSON.parse(ok.result);
-            if (yuklenen && yuklenen.temaIstatistik) {
-              Object.assign(Durum, yuklenen);
-              durumKaydet();
-              document.getElementById('m5-ogrenci-adi').value = Durum.ogrenciAdi;
-              this.ustBariGuncelle();
-              this.veliKarnesiAc();
+            const yeniDurum = (yuklenen && yuklenen.durum && yuklenen.durum.temaIstatistik)
+              ? yuklenen.durum
+              : (yuklenen && yuklenen.temaIstatistik ? yuklenen : null);
+            if (!yeniDurum) {
+              alert('Geçerli bir Matematik 5 .json yedek dosyası seçilmedi.');
+              return;
             }
+            Object.assign(Durum, yeniDurum);
+            durumKaydet();
+            if (yuklenen && yuklenen.sinavUssu && typeof yuklenen.sinavUssu === 'object') {
+              localStorage.setItem('mat5_sinav_ussu_v2', JSON.stringify(yuklenen.sinavUssu));
+            } else {
+              // Eski v1 yedeği yüklendiyse sınav üssünün yeniden göç etmesini sağla
+              localStorage.removeItem('mat5_sinav_ussu_v2');
+            }
+            location.reload();
           } catch (_) {
             alert('Geçerli bir .json yedek dosyası seçilmedi.');
           }
@@ -2518,8 +2860,9 @@
       };
 
       document.getElementById('m5-veri-sifirla').onclick = () => {
-        if (!confirm('Tüm çözülen soru istatistikleri ve rozetler sıfırlansın mı?')) return;
+        if (!confirm('Tüm çözülen soru istatistikleri, 92 sınav puanı, Tekrar Havuzu ve rozetler sıfırlansın mı?')) return;
         localStorage.removeItem(KAYIT_ANAHTARI);
+        localStorage.removeItem('mat5_sinav_ussu_v2');
         location.reload();
       };
     },
@@ -2615,7 +2958,12 @@
       const ifadeInput = document.getElementById('m5-islem-ifade');
       const dizCalistir = () => dortIslemSahnesiUret(ifadeInput.value, document.getElementById('m5-islem-defter'), document.getElementById('m5-islem-durum'));
       document.getElementById('m5-btn-islemdiz').onclick = dizCalistir;
-      ifadeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') dizCalistir(); });
+      ifadeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+          e.preventDefault();
+          dizCalistir();
+        }
+      });
       document.querySelectorAll('[data-hazir-islem]').forEach((b) => {
         b.onclick = () => {
           ifadeInput.value = b.dataset.hazirIslem;
@@ -2693,7 +3041,7 @@
             this.ustBariGuncelle();
             SesMotoru.dogruSesi();
             this.konfetiPatlat();
-            bildirim.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-dogru" style="margin-bottom:8px;padding:8px 12px;">✅ Harika ${Durum.ogrenciAdi}! PDF Soru ${sNo} (${secilen}) DOĞRU! Sıradaki soruya geçebilirsin.</div>`;
+            bildirim.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-dogru" style="margin-bottom:8px;padding:8px 12px;">✅ Harika ${htmlKacis(Durum.ogrenciAdi)}! PDF Soru ${sNo} (${secilen}) DOĞRU! Sıradaki soruya geçebilirsin.</div>`;
             sNoInput.value = Number(sNo) + 1;
           } else {
             Durum.seri = 0;
@@ -2701,7 +3049,7 @@
             durumKaydet();
             this.ustBariGuncelle();
             SesMotoru.yanlisSesi();
-            bildirim.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-yanlis" style="margin-bottom:8px;padding:8px 12px;">💛 PDF Soru ${sNo} için <b>${secilen}</b> şıkkı doğru görünmüyor ${Durum.ogrenciAdi}. İşlemini sağ panelde kontrol edip tekrar dene!</div>`;
+            bildirim.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-yanlis" style="margin-bottom:8px;padding:8px 12px;">💛 PDF Soru ${sNo} için <b>${secilen}</b> şıkkı doğru görünmüyor ${htmlKacis(Durum.ogrenciAdi)}. İşlemini sağ panelde kontrol edip tekrar dene!</div>`;
           }
         };
       });

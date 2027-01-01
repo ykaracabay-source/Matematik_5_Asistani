@@ -18,7 +18,27 @@
 
   function siklariKaristir(secenekListesi) {
     const harfler = ['A', 'B', 'C', 'D'];
-    const karisik = [...secenekListesi].sort(() => Math.random() - 0.5);
+    const dogruOge = secenekListesi.find((o) => o.dogruMu);
+    const kullanilan = new Set(dogruOge ? [String(dogruOge.deger)] : []);
+    const temizListe = secenekListesi.map((oge) => {
+      if (oge.dogruMu) return oge;
+      let d = String(oge.deger);
+      if (kullanilan.has(d)) {
+        const m = d.match(/^([^0-9-]*)(\d+)(.*)$/);
+        if (m) {
+          const temel = Number(m[2]);
+          for (const f of [5, -5, 10, 15, 25]) {
+            if (temel + f > 0 && !kullanilan.has(`${m[1]}${temel + f}${m[3]}`)) {
+              d = `${m[1]}${temel + f}${m[3]}`;
+              break;
+            }
+          }
+        }
+      }
+      kullanilan.add(d);
+      return { ...oge, deger: d };
+    });
+    const karisik = temizListe.toSorted(() => Math.random() - 0.5);
     const siklar = {};
     const hataAnalizi = {};
     let dogru = 'A';
@@ -240,7 +260,7 @@
   function ikizDaireGrafigi() {
     const senaryo = rastgeleSec([
       { yRoman: 40, yMasal: 25, yHikaye: 25, ySiir: 10, toplamKitap: 200 },
-      { yRoman: 35, yMasal: 30, yHikaye: 20, ySiir: 15, toplamKitap: 100 },
+      { yRoman: 35, yMasal: 30, yHikaye: 20, ySiir: 15, toplamKitap: 400 },
       { yRoman: 45, yMasal: 25, yHikaye: 20, ySiir: 10, toplamKitap: 300 }
     ]);
     const romanAdet = (senaryo.toplamKitap * senaryo.yRoman) / 100;
@@ -659,7 +679,7 @@
       if (!tumT5.length) return;
 
       const mevcutTestNolar = Array.from(new Set(tumT5.map((s) => s.testNo))).sort((a, b) => a - b);
-      const aktifTest = soruNesnesi.testNo || mevcutTestNolar[0];
+      const aktifTest = soruNesnesi.testNo || soruNesnesi._kaynakTestNo || mevcutTestNolar[0];
       const testSorulari = tumT5.filter((s) => s.testNo === aktifTest);
 
       let kayitliCozulen = {};

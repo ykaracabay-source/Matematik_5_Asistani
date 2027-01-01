@@ -2,11 +2,14 @@
   "name": "5. Sınıf Matematik Keşif Üssü",
   "short_name": "Matematik 5",
   "description": "5. Sınıf Matematik Soru Bankası, Sınav ve Formül Üssü",
+  "lang": "tr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#1e3a8a",
+  "categories": ["education", "kids"],
   "icons": [
     {
       "src": "./icon-192.png",

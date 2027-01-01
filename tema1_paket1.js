@@ -29,9 +29,51 @@
     return dizi[Math.floor(Math.random() * dizi.length)];
   }
 
+  function benzersizDegerUret(deger, kullanilan) {
+    const ham = String(deger);
+    const kesir = ham.match(/^(\d+)\/(\d+)$/);
+    if (kesir) {
+      let pay = Number(kesir[1]);
+      const payda = kesir[2];
+      for (let i = 1; i <= 25; i++) {
+        const aday = `${pay + i}/${payda}`;
+        if (!kullanilan.has(aday)) return aday;
+      }
+    }
+    const sayiEslesme = ham.match(/^([^0-9-]*)(\d[\d\s]*)(.*)$/);
+    if (sayiEslesme) {
+      const onEk = sayiEslesme[1];
+      const boslukluMu = /\s/.test(sayiEslesme[2]);
+      const temel = Number(sayiEslesme[2].replace(/\s+/g, ''));
+      const sonEk = sayiEslesme[3];
+      const adim = temel >= 1000 && temel % 100 === 0 ? 200 : (sonEk.includes('°') || onEk.includes('%') ? 5 : 2);
+      const farklar = [adim, -adim, adim * 2, -adim * 2, adim * 3, 1, -1, 3, 7, 11];
+      for (const f of farklar) {
+        const yeniSayi = temel + f;
+        if (yeniSayi <= 0) continue;
+        if (onEk.includes('%') && yeniSayi > 100) continue;
+        const formatli = boslukluMu ? String(yeniSayi).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(yeniSayi);
+        const aday = `${onEk}${formatli}${sonEk}`;
+        if (!kullanilan.has(aday)) return aday;
+      }
+    }
+    let sayac = 2;
+    while (kullanilan.has(`${ham} (${sayac})`)) sayac++;
+    return `${ham} (${sayac})`;
+  }
+
   function siklariKaristir(secenekListesi) {
     const harfler = ['A', 'B', 'C', 'D'];
-    const karisik = [...secenekListesi].sort(() => Math.random() - 0.5);
+    const dogruOge = secenekListesi.find((o) => o.dogruMu);
+    const kullanilan = new Set(dogruOge ? [String(dogruOge.deger)] : []);
+    const temizListe = secenekListesi.map((oge) => {
+      if (oge.dogruMu) return oge;
+      let d = String(oge.deger);
+      if (kullanilan.has(d)) d = benzersizDegerUret(d, kullanilan);
+      kullanilan.add(d);
+      return { ...oge, deger: d };
+    });
+    const karisik = temizListe.toSorted(() => Math.random() - 0.5);
     const siklar = {};
     const hataAnalizi = {};
     let dogru = 'A';
@@ -844,7 +886,7 @@
       const ic = document.getElementById('m5-soru-ic');
       if (!ic) return;
 
-      const aktifTest = soruNesnesi.testNo || 1;
+      const aktifTest = soruNesnesi.testNo || soruNesnesi._kaynakTestNo || 1;
       const testSorulari = sorular.filter((s) => s.testNo === aktifTest);
 
       let kayitliCozulen = {};

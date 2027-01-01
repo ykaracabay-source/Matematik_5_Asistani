@@ -24,7 +24,27 @@
 
   function siklariKaristir(secenekListesi) {
     const harfler = ['A', 'B', 'C', 'D'];
-    const karisik = [...secenekListesi].sort(() => Math.random() - 0.5);
+    const dogruOge = secenekListesi.find((o) => o.dogruMu);
+    const kullanilan = new Set(dogruOge ? [String(dogruOge.deger)] : []);
+    const temizListe = secenekListesi.map((oge) => {
+      if (oge.dogruMu) return oge;
+      let d = String(oge.deger);
+      if (kullanilan.has(d)) {
+        const m = d.match(/^([^0-9-]*)(\d+)(.*)$/);
+        if (m) {
+          const temel = Number(m[2]);
+          for (const f of [5, -5, 10, 15, 20]) {
+            if (temel + f > 0 && (!m[1].includes('%') || temel + f <= 100) && !kullanilan.has(`${m[1]}${temel + f}${m[3]}`)) {
+              d = `${m[1]}${temel + f}${m[3]}`;
+              break;
+            }
+          }
+        }
+      }
+      kullanilan.add(d);
+      return { ...oge, deger: d };
+    });
+    const karisik = temizListe.toSorted(() => Math.random() - 0.5);
     const siklar = {};
     const hataAnalizi = {};
     let dogru = 'A';
@@ -155,7 +175,7 @@
     ]);
 
     return {
-      id: 'ikiz_t7_deger_' + Date.now(), temaNo: 7, altKonu: window._T7_KONU_2 || 'Bir Olayın Olasılık Değeri',
+      id: 'ikiz_t7_deger_' + Date.now(), temaNo: 7, altKonu: window._T7_KONU_2 || 'Olasılık Değerini Kesir, Yüzde ve Ondalık Gösterimle İfade Etme',
       sayfaNo: '♾️ İkiz Soru • 7. Tema Test 3', zorluk: 'İkiz Pekiştirme',
       metin: 'Eş karelere ayrılmış yukarıdaki hedef tahtasına yapılan rastgele isabetli bir atışın mavi renkli bölgeye gelme olasılığı yüzde kaçtır?',
       svg, siklar, dogru, hataAnalizi,
@@ -264,7 +284,7 @@
    * 3. 7. TEMA: VERİDEN OLASILIĞA TAMAMI (TEST 1–5 | 40 SORU | s. 276–287)
    * -------------------------------------------------------------------------- */
   const KONU_T7_OLASILIK = 'Veriden Olasılığa';
-  const KONU_T7_DEGER = 'Bir Olayın Olasılık Değerini Kesir, Yüzde ve Ondalık Gösterimle İfade Etme';
+  const KONU_T7_DEGER = 'Olasılık Değerini Kesir, Yüzde ve Ondalık Gösterimle İfade Etme';
   const KONU_T7_BECERI = 'Beceri - Bağlam Temelli Test 1–2';
 
   const GENIS_T7 = new Set(['1_7', '3_11', '4_3', '4_4', '4_5', '5_1', '5_2', '5_3']);
@@ -591,7 +611,7 @@
         if (!tumT7.length) return;
 
         const mevcutTestNolar = Array.from(new Set(tumT7.map((s) => s.testNo))).sort((a, b) => a - b);
-        const aktifTest = soruNesnesi.testNo || mevcutTestNolar[0];
+        const aktifTest = soruNesnesi.testNo || soruNesnesi._kaynakTestNo || mevcutTestNolar[0];
         const testSorulari = tumT7.filter((s) => s.testNo === aktifTest);
 
         let kayitliCozulen = {};

@@ -17,7 +17,27 @@
 
   function siklariKaristir(secenekListesi) {
     const harfler = ['A', 'B', 'C', 'D'];
-    const karisik = [...secenekListesi].sort(() => Math.random() - 0.5);
+    const dogruOge = secenekListesi.find((o) => o.dogruMu);
+    const kullanilan = new Set(dogruOge ? [String(dogruOge.deger)] : []);
+    const temizListe = secenekListesi.map((oge) => {
+      if (oge.dogruMu) return oge;
+      let d = String(oge.deger);
+      if (kullanilan.has(d)) {
+        const m = d.match(/^([^0-9-]*)(\d+)(.*)$/);
+        if (m) {
+          const temel = Number(m[2]);
+          for (const f of [2, 3, -1, 5, 8]) {
+            if (temel + f > 0 && !kullanilan.has(`${m[1]}${temel + f}${m[3]}`)) {
+              d = `${m[1]}${temel + f}${m[3]}`;
+              break;
+            }
+          }
+        }
+      }
+      kullanilan.add(d);
+      return { ...oge, deger: d };
+    });
+    const karisik = temizListe.toSorted(() => Math.random() - 0.5);
     const siklar = {};
     const hataAnalizi = {};
     let dogru = 'A';
@@ -125,7 +145,7 @@
     ]);
 
     const ogeler = [paket.u1, paket.u2, paket.u3];
-    const sirali = [...ogeler].sort((a, b) => b[2] - a[2]);
+    const sirali = ogeler.toSorted((a, b) => b[2] - a[2]);
     const dogruMetin = `${sirali[0][0]} > ${sirali[1][0]} > ${sirali[2][0]}`;
     const tersMetin = `${sirali[2][0]} > ${sirali[1][0]} > ${sirali[0][0]}`;
     const yanlisOndalik = `${sirali[1][0]} > ${sirali[0][0]} > ${sirali[2][0]}`;
@@ -611,7 +631,7 @@
 
         const mevcutTestNolar = Array.from(new Set(tumT4.map((s) => s.testNo))).sort((a, b) => a - b);
         const sonTestNo = mevcutTestNolar[mevcutTestNolar.length - 1];
-        const aktifTest = soruNesnesi.testNo || mevcutTestNolar[0];
+        const aktifTest = soruNesnesi.testNo || soruNesnesi._kaynakTestNo || mevcutTestNolar[0];
         const testSorulari = tumT4.filter((s) => s.testNo === aktifTest);
 
         let kayitliCozulen = {};

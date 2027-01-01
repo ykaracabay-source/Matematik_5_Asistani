@@ -1007,6 +1007,31 @@
    * -------------------------------------------------------------------------- */
   let aktifGorunumAdi = 'soru';
   let tekrarModuAktifSoruId = null;
+  let sonKitapSorusu = null;
+  let ikizKaynakMod = 'soru'; // 'soru' | 'havuz'
+  const onYuklenenGorseller = new Set();
+
+  function komsuGorselleriOnYukle(soru) {
+    if (!soru || !soru.temaNo || !soru.testNo) return;
+    const tSorular = testSorulariniAl(soru.temaNo, soru.testNo);
+    const idx = tSorular.findIndex((x) => x.id === soru.id);
+    const adaylar = [];
+    if (idx >= 0 && idx + 1 < tSorular.length) adaylar.push(tSorular[idx + 1]);
+    if (idx >= 0 && idx + 2 < tSorular.length) adaylar.push(tSorular[idx + 2]);
+    if (idx >= tSorular.length - 2) {
+      const sonrakiTest = testSorulariniAl(soru.temaNo, soru.testNo + 1);
+      if (sonrakiTest.length) adaylar.push(sonrakiTest[0]);
+    }
+    adaylar.forEach((ad) => {
+      const m = String(ad.svg || '').match(/src="([^"]+)"/);
+      if (m && m[1] && !onYuklenenGorseller.has(m[1])) {
+        onYuklenenGorseller.add(m[1]);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = m[1];
+      }
+    });
+  }
 
   function havuzSekmeRozetiGuncelle() {
     const btn = document.getElementById('m5-sekme-havuz');
@@ -1034,7 +1059,7 @@
     });
 
     // Sekme butonlarının aktifliğini güncelle
-    ['soru', 'sinavlar', 'havuz', 'formuller'].forEach((k) => {
+    ['soru', 'sinavlar', 'havuz', 'formuller', 'matbot'].forEach((k) => {
       const b = document.getElementById(`m5-sekme-${k}`);
       if (b) {
         const secili = k === hedefAd;
@@ -1066,6 +1091,11 @@
       formullerSayfasiCiz();
       const el = document.getElementById('m5-ozel-formuller');
       if (el) { el.style.display = 'flex'; el.classList.add('aktif'); }
+    } else if (hedefAd === 'matbot') {
+      const app = window.Mat5Uygulama;
+      if (app && typeof app.matbotCiz === 'function') app.matbotCiz();
+      const el = document.getElementById('m5-gorunum-matbot');
+      if (el) { el.style.display = 'block'; el.classList.add('aktif'); }
     }
   }
 
@@ -1091,6 +1121,7 @@
         <button type="button" id="m5-sekme-sinavlar" class="m5-btn" style="font-weight:800;">📊 Sınavlar & Puan Tablosu</button>
         <button type="button" id="m5-sekme-havuz" class="m5-btn" style="font-weight:800;">⭐ Tekrar Havuzu</button>
         <button type="button" id="m5-sekme-formuller" class="m5-btn" style="font-weight:800;">📐 Formüller & Tablolar</button>
+        <button type="button" id="m5-sekme-matbot" class="m5-btn" style="font-weight:800;">🤖 Öğretmen Sensin!</button>
       `;
       sekmeBar.insertBefore(grup, sekmeBar.firstChild);
 
@@ -1098,6 +1129,7 @@
       document.getElementById('m5-sekme-sinavlar').onclick = () => sekmeAc('sinavlar');
       document.getElementById('m5-sekme-havuz').onclick = () => sekmeAc('havuz');
       document.getElementById('m5-sekme-formuller').onclick = () => sekmeAc('formuller');
+      document.getElementById('m5-sekme-matbot').onclick = () => sekmeAc('matbot');
     }
 
     // 3 Yeni Görünüm Konteynerini .m5-sahne-icerik içine ekle
@@ -1371,9 +1403,12 @@
             const nedenEtiket = k.neden === 'yanlis'
               ? '<span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">❌ Testte Yanlış Yapıldı</span>'
               : '<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">⭐ Zorlandım Olarak Seçildi</span>';
-            const tekrarTamam = k.tekrarCozulduMu
-              ? '<span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">✅ Tekrarda Doğru Çözüldü</span>'
-              : '';
+            const dSayac = Number(k.dogruSayisi || (k.tekrarCozulduMu ? 1 : 0));
+            const tekrarTamam = dSayac >= 2
+              ? '<span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">🏆 2/2 Ustalaşıldı!</span>'
+              : (dSayac === 1
+                ? '<span style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">🌱 1/2 Tekrar Doğru (Pekiştiriliyor)</span>'
+                : '');
             return `
               <div class="m5-panel-kart" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
                 <div>
@@ -1440,6 +1475,8 @@
         const hedef = soruMap.get(b.dataset.havuzIkiz);
         if (hedef && typeof hedef.ikizUret === 'function') {
           tekrarModuAktifSoruId = null;
+          sonKitapSorusu = hedef;
+          ikizKaynakMod = 'havuz';
           sekmeAc('soru');
           window.Mat5Uygulama.soruYukle(hedef.ikizUret());
         }
@@ -1712,7 +1749,12 @@
         yeniSoru();
       };
       cqKontrol.onclick = kontrol;
-      cqCevap.onkeydown = (ev) => { if (ev.key === 'Enter') kontrol(); };
+      cqCevap.onkeydown = (ev) => {
+        if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) {
+          ev.preventDefault();
+          kontrol();
+        }
+      };
       yeniSoru();
     }
   }
@@ -1834,15 +1876,26 @@
         if (tekrarModuMu) {
           if (dogruMu) {
             const v = veriOku();
+            let dSayac = 1;
             if (v.tekrarHavuzu[s.id]) {
+              const oncekiSayac = Number(v.tekrarHavuzu[s.id].dogruSayisi || (v.tekrarHavuzu[s.id].tekrarCozulduMu ? 1 : 0));
+              dSayac = oncekiSayac + 1;
               v.tekrarHavuzu[s.id].tekrarCozulduMu = true;
+              v.tekrarHavuzu[s.id].dogruSayisi = dSayac;
+              v.tekrarHavuzu[s.id].sonDogruTarihi = new Date().toISOString().slice(0, 10);
               veriYaz(v);
             }
+            if (dSayac >= 2 && typeof app.konfetiPatlat === 'function') {
+              app.konfetiPatlat();
+            }
             if (geriEl) {
+              const ustalikNotu = dSayac >= 2
+                ? '🏆 <b>2/2 Ustalaştın!</b> Bu soruyu ikinci kez doğru çözerek kalıcı öğrendiğini kanıtladın!'
+                : '🌱 <b>1/2 İlk Tekrar Başarılı!</b> Kalıcı hafıza için başka bir oturumda 1 kez daha doğru çözebilir veya kavradıysan şimdi çıkarabilirsin.';
               geriEl.innerHTML = `<div style="background:#f0fdf4;border:1.5px solid #22c55e;border-radius:11px;padding:10px 12px;color:#14532d;font-size:13px;font-weight:800;">
-                🎉 Harika! Tekrar Havuzu sorusunu bu kez doğru çözdün!
+                <div>${ustalikNotu}</div>
                 <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-                  <button type="button" id="m5-tekrar-havuzdan-cikar" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;">✅ Kavradım, Havuzdan Çıkar</button>
+                  <button type="button" id="m5-tekrar-havuzdan-cikar" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;">${dSayac >= 2 ? '🏆 Havuzdan Mezun Et' : '✅ Kavradım, Havuzdan Çıkar'}</button>
                   <button type="button" id="m5-tekrar-ikiz-ac" style="background:#f59e0b;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;">♾️ Şimdi İkizini Çöz</button>
                 </div>
               </div>`;
@@ -1860,6 +1913,8 @@
               if (ikizBtn && typeof s.ikizUret === 'function') {
                 ikizBtn.onclick = () => {
                   tekrarModuAktifSoruId = null;
+                  sonKitapSorusu = s;
+                  ikizKaynakMod = 'havuz';
                   app.soruYukle(s.ikizUret());
                 };
               }
@@ -1953,8 +2008,20 @@
         tekrarModuAktifSoruId = null;
       }
 
+      const gelenIkizMi = Boolean(soruNesnesi && String(soruNesnesi.id || '').startsWith('ikiz_'));
+      if (soruNesnesi && !gelenIkizMi && soruNesnesi.temaNo && soruNesnesi.testNo) {
+        sonKitapSorusu = soruNesnesi;
+        ikizKaynakMod = (tekrarModuAktifSoruId === soruNesnesi.id) ? 'havuz' : 'soru';
+      } else if (soruNesnesi && gelenIkizMi && sonKitapSorusu && sonKitapSorusu.temaNo === soruNesnesi.temaNo) {
+        soruNesnesi._kaynakTestNo = soruNesnesi._kaynakTestNo || sonKitapSorusu.testNo;
+      }
+
       orjSoruYukle(soruNesnesi);
       if (!soruNesnesi) return;
+
+      if (!gelenIkizMi) {
+        komsuGorselleriOnYukle(soruNesnesi);
+      }
 
       sahneYerlesiminiDuzenle(soruNesnesi);
       miniOzetButonunuOnar(soruNesnesi);
@@ -2038,14 +2105,38 @@
 
       const govde = document.createElement('div');
       govde.className = 'm5-sol-gorsel-govde';
-      mevcutIcerikler.forEach((n) => govde.appendChild(n));
 
+      const cizimHedefi = document.createElement('div');
+      cizimHedefi.className = 'm5-cizim-katman-hedefi';
+      cizimHedefi.style.cssText = 'position:relative;width:100%;display:flex;flex-direction:column;align-items:center;';
+      mevcutIcerikler.forEach((n) => cizimHedefi.appendChild(n));
+
+      // Soru üstü çizim canvas'ını doğrudan görsel kapsayıcısına sabitle (kaydırınca çizim kaymaz, sağdaki şıkları kapatmaz)
+      const ustCanvasEl = document.getElementById('m5-soru-ust-canvas');
+      if (ustCanvasEl) {
+        cizimHedefi.appendChild(ustCanvasEl);
+      }
+
+      govde.appendChild(cizimHedefi);
       solSutun.appendChild(ustSerit);
       solSutun.appendChild(govde);
 
-      // Görsele çift tıklayınca da büyüt/küçült çalışsın
+      // Tablet kalemi (Apple Pencil / Stylus) dokunduğunda çizim modunu otomatik aç
+      govde.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType === 'pen' && window.Mat5Uygulama && !window.Mat5Uygulama.ustCizimAcik) {
+          const kalemBtn = document.getElementById('m5-btn-ustkalem');
+          if (kalemBtn) kalemBtn.click();
+        }
+      }, true);
+
+      // Görsel yüklendiğinde canvas boyutunu tam eşitle ve çift tıklamayla büyüt/küçült
       const img = govde.querySelector('img');
       if (img) {
+        img.addEventListener('load', () => {
+          if (window.Mat5Uygulama && window.Mat5Uygulama.ustCanvasMotor) {
+            window.Mat5Uygulama.ustCanvasMotor.boyutEsitle();
+          }
+        });
         img.ondblclick = () => {
           const b = document.getElementById('m5-yeni-buyut-btn');
           if (b) b.click();
@@ -2271,13 +2362,28 @@
           };
         }
       } else {
-        // İkiz Soru Görünümü Alt Barı
+        // İkiz Soru Görünümü Alt Barı (Kaldığı Kitap Sorusuna veya Tekrar Havuzuna Tam Dönüş)
+        const ayniTemaKaynak = (sonKitapSorusu && sonKitapSorusu.temaNo === soru.temaNo) ? sonKitapSorusu : null;
+        const donusEtiketi = ikizKaynakMod === 'havuz'
+          ? '◀ Tekrar Havuzuna Dön'
+          : (ayniTemaKaynak
+            ? `◀ Test ${ayniTemaKaynak.testNo} • Soru ${ayniTemaKaynak.soruNo}’e Dön`
+            : '◀ Kitap Testine Dön');
+
         altBar.innerHTML = `
-          <button type="button" id="m5-alt-onceki-btn" class="m5-gezinme-btn">◀ Kitap Testine Dön</button>
+          <button type="button" id="m5-alt-onceki-btn" class="m5-gezinme-btn">${donusEtiketi}</button>
           <span style="font-size:12.5px;font-weight:900;color:#b45309;">♾️ Pekiştirme İkiz Sorusu Modu</span>
           <button type="button" id="m5-alt-sonraki-btn" class="m5-gezinme-btn sonraki-vurgu">♾️ Yeni İkiz Soru Üret ▶</button>
         `;
         document.getElementById('m5-alt-onceki-btn').onclick = () => {
+          if (ikizKaynakMod === 'havuz') {
+            sekmeAc('havuz');
+            return;
+          }
+          if (ayniTemaKaynak) {
+            app.soruYukle(ayniTemaKaynak);
+            return;
+          }
           const tum = tumKitapSorulariniAl().filter((x) => x.temaNo === soru.temaNo);
           if (tum.length) app.soruYukle(tum[0]);
         };
@@ -2298,7 +2404,7 @@
     const acikMi = ozetEl.style.display !== 'none' && ozetEl.innerHTML.trim() !== '';
     if (acikMi && !zorlaAc) {
       ozetEl.style.display = 'none';
-      ozetEl.innerHTML = '';
+      ozetEl.replaceChildren();
       return;
     }
 

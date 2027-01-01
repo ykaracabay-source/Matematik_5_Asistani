@@ -18,7 +18,27 @@
 
   function siklariKaristir(secenekListesi) {
     const harfler = ['A', 'B', 'C', 'D'];
-    const karisik = [...secenekListesi].sort(() => Math.random() - 0.5);
+    const dogruOge = secenekListesi.find((o) => o.dogruMu);
+    const kullanilan = new Set(dogruOge ? [String(dogruOge.deger)] : []);
+    const temizListe = secenekListesi.map((oge) => {
+      if (oge.dogruMu) return oge;
+      let d = String(oge.deger);
+      if (kullanilan.has(d)) {
+        const m = d.match(/^([^0-9-]*)(\d+)(.*)$/);
+        if (m) {
+          const temel = Number(m[2]);
+          for (const f of [2, -2, 4, 6, 10]) {
+            if (temel + f > 0 && !kullanilan.has(`${m[1]}${temel + f}${m[3]}`)) {
+              d = `${m[1]}${temel + f}${m[3]}`;
+              break;
+            }
+          }
+        }
+      }
+      kullanilan.add(d);
+      return { ...oge, deger: d };
+    });
+    const karisik = temizListe.toSorted(() => Math.random() - 0.5);
     const siklar = {};
     const hataAnalizi = {};
     let dogru = 'A';
@@ -625,7 +645,7 @@
 
       const mevcutTestNolar = Array.from(new Set(tumT6.map((s) => s.testNo))).sort((a, b) => a - b);
       const sonTestNo = mevcutTestNolar[mevcutTestNolar.length - 1];
-      const aktifTest = soruNesnesi.testNo || mevcutTestNolar[0];
+      const aktifTest = soruNesnesi.testNo || soruNesnesi._kaynakTestNo || mevcutTestNolar[0];
       const testSorulari = tumT6.filter((s) => s.testNo === aktifTest);
 
       let kayitliCozulen = {};

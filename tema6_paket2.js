@@ -46,7 +46,27 @@
 
   function siklariKaristir(secenekListesi) {
     const harfler = ['A', 'B', 'C', 'D'];
-    const karisik = [...secenekListesi].sort(() => Math.random() - 0.5);
+    const dogruOge = secenekListesi.find((o) => o.dogruMu);
+    const kullanilan = new Set(dogruOge ? [String(dogruOge.deger)] : []);
+    const temizListe = secenekListesi.map((oge) => {
+      if (oge.dogruMu) return oge;
+      let d = String(oge.deger);
+      if (kullanilan.has(d)) {
+        const m = d.match(/^([^0-9-]*)(\d+)(.*)$/);
+        if (m) {
+          const temel = Number(m[2]);
+          for (const f of [3, -3, 6, 9, 12]) {
+            if (temel + f > 0 && !kullanilan.has(`${m[1]}${temel + f}${m[3]}`)) {
+              d = `${m[1]}${temel + f}${m[3]}`;
+              break;
+            }
+          }
+        }
+      }
+      kullanilan.add(d);
+      return { ...oge, deger: d };
+    });
+    const karisik = temizListe.toSorted(() => Math.random() - 0.5);
     const siklar = {};
     const hataAnalizi = {};
     let dogru = 'A';
@@ -85,7 +105,7 @@
   }
 
   function ikizOruntuler() {
-    const bas = rastgeleSec([3, 4, 5, 7]), art = rastgeleSec([4, 5, 6, 7]), adim = rastgeleSec([8, 9, 10, 12]);
+    const bas = rastgeleSec([2, 3, 5, 8]), art = rastgeleSec([4, 6, 7]), adim = rastgeleSec([8, 9, 10, 12]);
     const terimler = [bas, bas + art, bas + 2 * art, bas + 3 * art];
     const hedef = bas + (adim - 1) * art;
     const svg = `<svg viewBox="0 0 410 115" class="soru-svg">

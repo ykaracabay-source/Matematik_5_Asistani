@@ -17,7 +17,38 @@
 
   function siklariKaristir(secenekListesi) {
     const harfler = ['A', 'B', 'C', 'D'];
-    const karisik = [...secenekListesi].sort(() => Math.random() - 0.5);
+    const dogruOge = secenekListesi.find((o) => o.dogruMu);
+    const kullanilan = new Set(dogruOge ? [String(dogruOge.deger)] : []);
+    const temizListe = secenekListesi.map((oge) => {
+      if (oge.dogruMu) return oge;
+      let d = String(oge.deger);
+      if (kullanilan.has(d)) {
+        const kesir = d.match(/^(\d+)\/(\d+)$/);
+        if (kesir) {
+          const pay = Number(kesir[1]), payda = kesir[2];
+          for (const f of [2, 3, -1, 4, 5]) {
+            if (pay + f > 0 && !kullanilan.has(`${pay + f}/${payda}`)) {
+              d = `${pay + f}/${payda}`;
+              break;
+            }
+          }
+        } else {
+          const m = d.match(/^([^0-9-]*)(\d+)(.*)$/);
+          if (m) {
+            const temel = Number(m[2]);
+            for (const f of [2, 3, -1, 4, 6]) {
+              if (temel + f > 0 && !kullanilan.has(`${m[1]}${temel + f}${m[3]}`)) {
+                d = `${m[1]}${temel + f}${m[3]}`;
+                break;
+              }
+            }
+          }
+        }
+      }
+      kullanilan.add(d);
+      return { ...oge, deger: d };
+    });
+    const karisik = temizListe.toSorted(() => Math.random() - 0.5);
     const siklar = {};
     const hataAnalizi = {};
     let dogru = 'A';
@@ -171,7 +202,7 @@
     const { siklar, dogru, hataAnalizi } = siklariKaristir([
       { deger: `${bilesikPay}/${payda}`, dogruMu: true },
       { deger: `${bilesikPay}/${toplamAdet * payda}`, dogruMu: false, ipucu: `🕵️ Hata Dedektifi: Paydaya tüm şekillerdeki toplam kutu sayısını (${toplamAdet * payda}) değil, BİR BÜTÜNÜN kaç eş parçaya bölündüğünü (${payda}) yazmalısın!` },
-      { deger: `${(tam + payda) * pay}/${payda}`, dogruMu: false, ipucu: `🕵️ Hata Dedektifi: Tam sayılı kesri bileşik kesre çevirirken (${tam} × ${payda}) + ${pay} işlemini yapmalısın!` },
+      { deger: `${(tam + pay) * payda - 1}/${payda}`, dogruMu: false, ipucu: `🕵️ Hata Dedektifi: Tam sayılı kesri bileşik kesre çevirirken (${tam} × ${payda}) + ${pay} işlemini yapmalısın!` },
       { deger: `${bilesikPay + 1}/${payda}`, dogruMu: false, ipucu: `🕵️ Hata Dedektifi: ${tam} tam bütün (${tam} × ${payda} = ${tam * payda} parça) ve son şekilde ${pay} parça var: ${tam * payda} + ${pay} = ${bilesikPay}/${payda}.` }
     ]);
 
@@ -204,7 +235,7 @@
     ]);
 
     const liste = [senaryo.k1, senaryo.k2, senaryo.k3];
-    const sirali = [...liste].sort((a, b) => b[2] - a[2]);
+    const sirali = liste.toSorted((a, b) => b[2] - a[2]);
     const dogruMetin = `${sirali[0][0]} > ${sirali[1][0]} > ${sirali[2][0]}`;
     const tersMetin = `${sirali[2][0]} > ${sirali[1][0]} > ${sirali[0][0]}`;
     const karisik1 = `${sirali[1][0]} > ${sirali[0][0]} > ${sirali[2][0]}`;
@@ -686,7 +717,7 @@
 
       const mevcutTestNolar = Array.from(new Set(tumT4.map((s) => s.testNo))).sort((a, b) => a - b);
       const sonTestNo = mevcutTestNolar[mevcutTestNolar.length - 1];
-      const aktifTest = soruNesnesi.testNo || mevcutTestNolar[0];
+      const aktifTest = soruNesnesi.testNo || soruNesnesi._kaynakTestNo || mevcutTestNolar[0];
       const testSorulari = tumT4.filter((s) => s.testNo === aktifTest);
 
       let kayitliCozulen = {};

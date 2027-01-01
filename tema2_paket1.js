@@ -20,9 +20,40 @@
     return String(sayi).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   }
 
+  function benzersizDegerUret(deger, kullanilan) {
+    const ham = String(deger);
+    const sayiEslesme = ham.match(/^([^0-9-]*)(\d[\d\s]*)(.*)$/);
+    if (sayiEslesme) {
+      const onEk = sayiEslesme[1];
+      const boslukluMu = /\s/.test(sayiEslesme[2]);
+      const temel = Number(sayiEslesme[2].replace(/\s+/g, ''));
+      const sonEk = sayiEslesme[3];
+      const adim = temel >= 1000 && temel % 100 === 0 ? 200 : 4;
+      for (const f of [adim, -adim, adim * 2, -adim * 2, adim * 3, 3, 7, 15]) {
+        const yeniSayi = temel + f;
+        if (yeniSayi <= 0) continue;
+        const formatli = boslukluMu ? String(yeniSayi).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(yeniSayi);
+        const aday = `${onEk}${formatli}${sonEk}`;
+        if (!kullanilan.has(aday)) return aday;
+      }
+    }
+    let s = 2;
+    while (kullanilan.has(`${ham} (${s})`)) s++;
+    return `${ham} (${s})`;
+  }
+
   function siklariKaristir(secenekListesi) {
     const harfler = ['A', 'B', 'C', 'D'];
-    const karisik = [...secenekListesi].sort(() => Math.random() - 0.5);
+    const dogruOge = secenekListesi.find((o) => o.dogruMu);
+    const kullanilan = new Set(dogruOge ? [String(dogruOge.deger)] : []);
+    const temizListe = secenekListesi.map((oge) => {
+      if (oge.dogruMu) return oge;
+      let d = String(oge.deger);
+      if (kullanilan.has(d)) d = benzersizDegerUret(d, kullanilan);
+      kullanilan.add(d);
+      return { ...oge, deger: d };
+    });
+    const karisik = temizListe.toSorted(() => Math.random() - 0.5);
     const siklar = {};
     const hataAnalizi = {};
     let dogru = 'A';
@@ -906,7 +937,7 @@
 
       const mevcutTestNolar = Array.from(new Set(tumT2.map((s) => s.testNo))).sort((a, b) => a - b);
       const sonTestNo = mevcutTestNolar[mevcutTestNolar.length - 1];
-      const aktifTest = soruNesnesi.testNo || mevcutTestNolar[0];
+      const aktifTest = soruNesnesi.testNo || soruNesnesi._kaynakTestNo || mevcutTestNolar[0];
       const testSorulari = tumT2.filter((s) => s.testNo === aktifTest);
 
       let kayitliCozulen = {};
