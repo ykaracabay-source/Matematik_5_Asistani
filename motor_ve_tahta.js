@@ -1491,26 +1491,330 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 10. AKILLI ALT ALTA 4 İŞLEM KUTUCUK MOTORU (SAĞDAN SOLA AKIŞ + BÖLME)
+   * 10. AKILLI ALT ALTA 4 İŞLEM KUTUCUK MOTORU
+   *     (ÇOKLU TOPLAMA + PARANTEZ VE İŞLEM ÖNCELİĞİ GRUPLAMA + SAĞDAN SOLA AKIŞ)
    * -------------------------------------------------------------------------- */
-  function akilliIslemCozumle(ifade) {
-    const temiz = String(ifade || '').replace(/\./g, '').replace(/\s+/g, '').replace(/,/g, '');
-    const eslesme = temiz.match(/^(\d+)([+\-*xX×/:÷])(\d+)$/);
-    if (!eslesme) return null;
-    const s1 = parseInt(eslesme[1], 10);
-    const hamOp = eslesme[2];
-    const s2 = parseInt(eslesme[3], 10);
-    let op = '+';
-    if (hamOp === '-') op = '-';
-    else if ('*xX×'.includes(hamOp)) op = '*';
-    else if ('/:÷'.includes(hamOp)) op = '/';
-    return { s1, s2, op };
+  function akilliIslemPlanla(hamIfade) {
+    let s = String(hamIfade || '').trim();
+    if (!s) return { hata: 'bos' };
+
+    // Köşeli/süslü parantezleri normal paranteze, üs ve işlem sembollerini standart hale getir
+    s = s
+      .replace(/[\[\{]/g, '(')
+      .replace(/[\]\}]/g, ')')
+      .replace(/²/g, '^2')
+      .replace(/³/g, '^3')
+      .replace(/[−–—]/g, '-')
+      .replace(/[×xX·]/g, '*')
+      .replace(/[÷:]/g, '/')
+      .replace(/,/g, '');
+
+    // Binlik ayırıcı noktaları temizle (örn: 34.578 -> 34578), çarpma noktasını (12 . 5 veya (4+3).5) * yap
+    s = s.replace(/\b(\d{1,3})(?:\.(\d{3}))+\b/g, (eslesme) => eslesme.replace(/\./g, ''));
+    s = s.replace(/\./g, '*');
+
+    // Rakamlar arasındaki binlik boşluklarını birleştir ("3 450 + 675" -> "3450+675")
+    s = s.replace(/(\d)\s+(?=\d)/g, '$1');
+    s = s.replace(/\s+/g, '');
+
+    // Parantez dengesi kontrolü
+    let pSayac = 0;
+    for (const ch of s) {
+      if (ch === '(') pSayac++;
+      else if (ch === ')') {
+        pSayac--;
+        if (pSayac < 0) return { hata: 'Fazladan kapatma parantezi ")" yazılmış. Parantezleri kontrol et.' };
+      }
+    }
+    if (pSayac > 0) {
+      return { hata: `Açılan ${pSayac} adet parantez kapatılmamış. İfadenin sonuna ")" eklemelisin.` };
+    }
+
+    // Tokenlara ayır
+    const tokenlar = [];
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\d/.test(ch)) {
+        let numStr = '';
+        while (i < s.length && /\d/.test(s[i])) numStr += s[i++];
+        if (numStr.length > 12) {
+          return { hata: 'En fazla 12 basamaklı doğal sayılarla işlem yapabilirsin.' };
+        }
+        const deger = Number(numStr);
+        if (tokenlar.length && tokenlar[tokenlar.length - 1].tip === 'RP') {
+          tokenlar.push({ tip: 'OP', op: '*' });
+        }
+        tokenlar.push({ tip: 'VAL', deger, gosterim: numStr, adimId: null });
+      } else if (ch === '(') {
+        const son = tokenlar[tokenlar.length - 1];
+        if (son && (son.tip === 'VAL' || son.tip === 'RP')) {
+          tokenlar.push({ tip: 'OP', op: '*' });
+        }
+        tokenlar.push({ tip: 'LP' });
+        i++;
+      } else if (ch === ')') {
+        tokenlar.push({ tip: 'RP' });
+        i++;
+      } else if ('+-*/^'.includes(ch)) {
+        tokenlar.push({ tip: 'OP', op: ch });
+        i++;
+      } else {
+        return { hata: `Tanınmayan karakter: "${htmlKacis(ch)}". Rakam, parantez ve + - × ÷ kullanabilirsin.` };
+      }
+    }
+
+    if (!tokenlar.length) return { hata: 'bos' };
+
+    const adimlar = [];
+    const opSembol = { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^' };
+
+    function usAdimiOlustur(sol, sag, baglamEtiketi) {
+      if (sag.deger > 10) {
+        return { hata: `Üs (${sag.deger}) çok büyük; 5. sınıf için bir sayının karesi (²) veya küpü (³) kullanılır.` };
+      }
+      const sonuc = Math.pow(sol.deger, sag.deger);
+      if (!Number.isSafeInteger(sonuc) || sonuc > 999999999999) {
+        return { hata: 'Üslü ifadenin sonucu çok büyük çıktı.' };
+      }
+      const adimNo = adimlar.length + 1;
+      const usGosterim = sag.deger === 2
+        ? `${sol.gosterim}²`
+        : (sag.deger === 3 ? `${sol.gosterim}³` : `${sol.gosterim}^${sag.deger}`);
+      adimlar.push({
+        no: adimNo,
+        op: sag.deger === 2 ? '*' : '^',
+        usKuvvet: sag.deger,
+        sayilar: sag.deger === 2 ? [sol.deger, sol.deger] : [sol.deger, sag.deger],
+        kaynakAdimlar: sag.deger === 2 ? [sol.adimId, sol.adimId] : [sol.adimId, sag.adimId],
+        sonuc,
+        kalan: 0,
+        neden: baglamEtiketi ? `${baglamEtiketi} • Üslü İfade` : '1. Öncelik: Üslü İfade',
+        ozelNot: sag.deger === 2 ? `🟦 Üslü İfade: ${sol.deger}² = ${sol.deger} × ${sol.deger}` : ''
+      });
+      return {
+        token: { tip: 'VAL', deger: sonuc, gosterim: usGosterim, adimId: adimNo }
+      };
+    }
+
+    function duzDilimIndirge(dilim, baglamEtiketi, disindaIslemVarMi) {
+      if (!dilim.length) return { hata: 'Boş parantez "()" kullanılamaz; içine işlem yazmalısın.' };
+      if (dilim.length % 2 === 0) {
+        return { hata: 'İşlemde eksik bir sayı veya yan yana iki işlem sembolü var.' };
+      }
+      for (let k = 0; k < dilim.length; k++) {
+        if (k % 2 === 0 && dilim[k].tip !== 'VAL') {
+          return { hata: 'İşlem sırası hatalı; işlem sembolünden sonra doğal sayı gelmelidir.' };
+        }
+        if (k % 2 === 1 && dilim[k].tip !== 'OP') {
+          return { hata: 'İki sayı arasında bir işlem sembolü (+, -, ×, ÷) bulunmalıdır.' };
+        }
+      }
+
+      const arr = [...dilim];
+
+      // 1. Öncelik: Üslü İfadeler (^)
+      while (true) {
+        const opIdx = arr.findIndex((t, idx) => idx % 2 === 1 && t.op === '^');
+        if (opIdx === -1) break;
+        const uRes = usAdimiOlustur(arr[opIdx - 1], arr[opIdx + 1], baglamEtiketi);
+        if (uRes.hata) return uRes;
+        arr.splice(opIdx - 1, 3, uRes.token);
+      }
+
+      // 2. Öncelik: Çarpma (*) ve Bölme (/), soldan sağa
+      while (true) {
+        const opIdx = arr.findIndex((t, idx) => idx % 2 === 1 && (t.op === '*' || t.op === '/'));
+        if (opIdx === -1) break;
+        const op = arr[opIdx].op;
+        const sol = arr[opIdx - 1];
+        const sag = arr[opIdx + 1];
+
+        if (op === '/' && sag.deger === 0) {
+          return { hata: 'Bir sayı 0’a bölünemez! Böleni 0’dan farklı yazmalısın.' };
+        }
+        const kalan = op === '/' ? (sol.deger % sag.deger) : 0;
+        const sonuc = op === '*' ? (sol.deger * sag.deger) : Math.floor(sol.deger / sag.deger);
+        if (!Number.isSafeInteger(sonuc) || sonuc > 999999999999) {
+          return { hata: 'Çarpma sonucu 12 basamağı aştı; daha küçük doğal sayılar dene.' };
+        }
+
+        const devamindaIslemVar = arr.length > 3 || Boolean(disindaIslemVarMi);
+        if (op === '/' && kalan !== 0 && devamindaIslemVar) {
+          return {
+            hata: `Ara adımdaki "${sol.deger} ÷ ${sag.deger}" işlemi kalansız bölünmüyor (Kalan: ${kalan}). Çok adımlı doğal sayı işlemlerinde ara bölme adımları tam bölünmelidir.`
+          };
+        }
+
+        const adimNo = adimlar.length + 1;
+        const toplamaCikarmaVar = arr.some((t, idx) => idx % 2 === 1 && (t.op === '+' || t.op === '-'));
+        const opAd = op === '*' ? 'Çarpma' : 'Bölme';
+        const neden = baglamEtiketi
+          ? (toplamaCikarmaVar ? `${baglamEtiketi} • ${opAd} Önceliği` : `${baglamEtiketi} • ${opAd}`)
+          : (toplamaCikarmaVar ? `İşlem Önceliği (${opAd})` : `${opAd} İşlemi`);
+
+        const hamGosterim = `${sol.gosterim} ${opSembol[op]} ${sag.gosterim}`;
+        const yeniGosterim = arr.length > 3 ? `(${hamGosterim})` : hamGosterim;
+
+        adimlar.push({
+          no: adimNo,
+          op,
+          sayilar: [sol.deger, sag.deger],
+          kaynakAdimlar: [sol.adimId, sag.adimId],
+          sonuc,
+          kalan,
+          neden
+        });
+        arr.splice(opIdx - 1, 3, { tip: 'VAL', deger: sonuc, gosterim: yeniGosterim, adimId: adimNo });
+      }
+
+      // 3. Öncelik: Toplama (+) ve Çıkarma (-), soldan sağa; ardışık "+" işlemleri tek çoklu toplamada gruplanır
+      while (arr.length > 1) {
+        const ilkOp = arr[1].op;
+        if (ilkOp === '+') {
+          let bitisIdx = 2;
+          while (bitisIdx + 1 < arr.length && arr[bitisIdx + 1].op === '+') {
+            bitisIdx += 2;
+          }
+          const toplananlar = [];
+          for (let k = 0; k <= bitisIdx; k += 2) toplananlar.push(arr[k]);
+          if (toplananlar.length > 10) {
+            return { hata: 'Tek bir alt alta toplama tablosunda en fazla 10 sayı toplayabilirsin.' };
+          }
+          const sayilar = toplananlar.map((t) => t.deger);
+          const sonuc = sayilar.reduce((t, x) => t + x, 0);
+          if (!Number.isSafeInteger(sonuc) || sonuc > 999999999999) {
+            return { hata: 'Toplam 12 basamağı aştı; daha küçük sayılar dene.' };
+          }
+
+          const adimNo = adimlar.length + 1;
+          const cokluMu = sayilar.length > 2;
+          const neden = baglamEtiketi
+            ? (cokluMu ? `${baglamEtiketi} • Çoklu Toplama (${sayilar.length} Sayı)` : `${baglamEtiketi} • Toplama`)
+            : (cokluMu ? `Çoklu Alt Alta Toplama (${sayilar.length} Sayı)` : 'Toplama İşlemi');
+
+          const hamGosterim = toplananlar.map((t) => t.gosterim).join(' + ');
+          const dahaVar = bitisIdx < arr.length - 1;
+          const yeniGosterim = dahaVar ? `(${hamGosterim})` : hamGosterim;
+
+          adimlar.push({
+            no: adimNo,
+            op: '+',
+            sayilar,
+            kaynakAdimlar: toplananlar.map((t) => t.adimId),
+            sonuc,
+            kalan: 0,
+            neden
+          });
+          arr.splice(0, bitisIdx + 1, { tip: 'VAL', deger: sonuc, gosterim: yeniGosterim, adimId: adimNo });
+        } else {
+          const sol = arr[0];
+          const sag = arr[2];
+          if (sol.deger < sag.deger) {
+            return {
+              hata: `5. sınıf doğal sayılarda çıkarma adımında eksilen sayı (${sol.deger}), çıkandan (${sag.deger}) büyük veya eşit olmalıdır.`
+            };
+          }
+          const sonuc = sol.deger - sag.deger;
+          const adimNo = adimlar.length + 1;
+          const dahaVar = arr.length > 3;
+          const neden = baglamEtiketi
+            ? `${baglamEtiketi} • Çıkarma`
+            : (dahaVar ? 'Soldan Sağa Sıra (Çıkarma)' : 'Çıkarma İşlemi');
+
+          const hamGosterim = `${sol.gosterim} − ${sag.gosterim}`;
+          const yeniGosterim = dahaVar ? `(${hamGosterim})` : hamGosterim;
+
+          adimlar.push({
+            no: adimNo,
+            op: '-',
+            sayilar: [sol.deger, sag.deger],
+            kaynakAdimlar: [sol.adimId, sag.adimId],
+            sonuc,
+            kalan: 0,
+            neden
+          });
+          arr.splice(0, 3, { tip: 'VAL', deger: sonuc, gosterim: yeniGosterim, adimId: adimNo });
+        }
+      }
+
+      return { val: arr[0] };
+    }
+
+    const calisma = [...tokenlar];
+
+    // Müfredat Kuralı 1: Parantez dışındaki doğrudan sayı üslerini (örn. 4² + 3 * (20 - 8)) ilk sıraya al
+    let pDerinlik = 0;
+    for (let m = 0; m < calisma.length; m++) {
+      if (calisma[m].tip === 'LP') pDerinlik++;
+      else if (calisma[m].tip === 'RP') pDerinlik--;
+      else if (
+        pDerinlik === 0 &&
+        calisma[m].tip === 'OP' &&
+        calisma[m].op === '^' &&
+        m > 0 &&
+        m + 1 < calisma.length &&
+        calisma[m - 1].tip === 'VAL' &&
+        calisma[m + 1].tip === 'VAL'
+      ) {
+        const uRes = usAdimiOlustur(calisma[m - 1], calisma[m + 1], null);
+        if (uRes.hata) return uRes;
+        calisma.splice(m - 1, 3, uRes.token);
+        m -= 1;
+      }
+    }
+
+    // Müfredat Kuralı 2: Parantez içi işlemleri en içteki parantezden dışa doğru, soldan sağa grupla
+    while (true) {
+      let sonLP = -1;
+      for (let k = 0; k < calisma.length; k++) {
+        if (calisma[k].tip === 'LP') sonLP = k;
+        else if (calisma[k].tip === 'RP' && sonLP !== -1) {
+          const icDilim = calisma.slice(sonLP + 1, k);
+          const tumunuKapsiyor = sonLP === 0 && k === calisma.length - 1;
+          const dahaDisParantezVar = calisma.slice(0, sonLP).some((t) => t.tip === 'LP');
+          const etiket = tumunuKapsiyor ? null : (dahaDisParantezVar ? 'En İç Parantez' : 'Parantez İçi');
+          const ind = duzDilimIndirge(icDilim, icDilim.length > 1 ? etiket : null, !tumunuKapsiyor);
+          if (ind.hata) return ind;
+          const sonucToken = {
+            ...ind.val,
+            gosterim: (!tumunuKapsiyor && icDilim.length > 1) ? `(${ind.val.gosterim})` : ind.val.gosterim
+          };
+          calisma.splice(sonLP, k - sonLP + 1, sonucToken);
+          sonLP = -2;
+          break;
+        }
+      }
+      if (sonLP === -1) break;
+    }
+
+    // Müfredat Kuralı 3 & 4: Kalan düz ifadeyi (× / ÷ sonra + / −) indirge
+    const sonInd = duzDilimIndirge(calisma, null, false);
+    if (sonInd.hata) return sonInd;
+    if (!adimlar.length) {
+      return { hata: 'Lütfen en az bir işlem (+, -, ×, ÷ veya üs) içeren bir ifade yaz.' };
+    }
+
+    return {
+      gruplanmisGosterim: sonInd.val.gosterim,
+      sonuc: sonInd.val.deger,
+      sonKalan: adimlar[adimlar.length - 1].kalan || 0,
+      adimlar
+    };
   }
 
-  function kutucukKontrolBagla(konteyner, tamamlandiMesajiEl) {
-    // Sağdan sola akış sıralaması: data-sira indeksine göre otomatik odaklama
+  function kutucukKontrolBagla(konteyner, onAdimTamamlandi, oncedenTamamMi) {
     const kutular = Array.from(konteyner.querySelectorAll('.m5-sonuc-kutu'))
       .sort((a, b) => Number(a.dataset.sira) - Number(b.dataset.sira));
+
+    if (oncedenTamamMi) {
+      kutular.forEach((k) => {
+        k.value = k.dataset.beklenen;
+        k.classList.add('dogru-kutu');
+      });
+    }
+
+    let tamamTetiklendi = Boolean(oncedenTamamMi);
 
     kutular.forEach((kutu, idx) => {
       kutu.addEventListener('input', () => {
@@ -1529,9 +1833,9 @@
             kutular[idx + 1].focus();
             kutular[idx + 1].select();
           }
-          if (kutular.every((k) => k.value === k.dataset.beklenen)) {
-            tamamlandiMesajiEl.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-dogru" style="margin-top:10px;padding:9px 12px;font-size:13.5px;">🎉 Harika iş ${htmlKacis(Durum.ogrenciAdi)}! Tüm basamakları hatasız tamamladın!</div>`;
-            SesMotoru.dogruSesi();
+          if (!tamamTetiklendi && kutular.every((k) => k.value === k.dataset.beklenen)) {
+            tamamTetiklendi = true;
+            if (typeof onAdimTamamlandi === 'function') onAdimTamamlandi();
           }
         } else {
           kutu.classList.add('yanlis-kutu');
@@ -1554,51 +1858,34 @@
       });
     });
 
-    if (kutular.length > 0) {
+    if (kutular.length > 0 && !oncedenTamamMi) {
       setTimeout(() => kutular[0].focus(), 40);
     }
   }
 
-  function dortIslemSahnesiUret(ifade, defterEl, durumEl) {
-    durumEl.replaceChildren();
-    const veri = akilliIslemCozumle(ifade);
-    if (!veri) {
-      defterEl.innerHTML = `<div style="text-align:center;color:#64748b;font-weight:600;padding:16px;">Üstteki kutuya <b>34578 - 2345</b>, <b>4895 + 678</b>, <b>134 * 25</b> veya <b>945 / 5</b> gibi bir işlem yazıp <b>Diz</b> butonuna tıkla.</div>`;
-      return;
-    }
+  function tekAdimTahtasiCiz(adim, tahtaEl, onTamamlandi, oncedenTamamMi) {
+    const basamakAdlari = ['B', 'O', 'Y', 'Bin', 'OBin', 'YBin', 'Mil', 'OMil', 'YMil', 'Mlr', 'OMlr', 'YMlr'];
+    const { op, sayilar, sonuc } = adim;
 
-    const { s1, s2, op } = veri;
-    if (op === '-' && s1 < s2) {
-      defterEl.innerHTML = `<div style="color:#be123c;font-weight:700;text-align:center;">5. sınıf doğal sayılarda çıkarma için eksilen sayı (${s1}), çıkandan (${s2}) büyük veya eşit olmalıdır.</div>`;
-      return;
-    }
-    if (op === '/' && s2 === 0) {
-      defterEl.innerHTML = `<div style="color:#be123c;font-weight:700;text-align:center;">Bir sayı 0’a bölünemez! Böleni 0’dan farklı yazmalısın.</div>`;
-      return;
-    }
-
-    const basamakAdlari = ['B', 'O', 'Y', 'Bin', 'OBin', 'YBin', 'Mil', 'OMil'];
-
-    // --- TOPLAMA VE ÇIKARMA ---
+    // --- 1) TOPLAMA (2 VEYA DAHA FAZLA SAYININ ALT ALTA ÇOKLU TOPLAMASI) VE ÇIKARMA ---
     if (op === '+' || op === '-') {
-      const sonuc = op === '+' ? s1 + s2 : s1 - s2;
-      const aStr = String(s1);
-      const bStr = String(s2);
+      const satirStrList = sayilar.map((n) => String(n));
       const rStr = String(sonuc);
-      const sutunSayisi = Math.max(aStr.length, bStr.length, rStr.length);
-
-      const aPad = aStr.padStart(sutunSayisi, ' ');
-      const bPad = bStr.padStart(sutunSayisi, ' ');
+      const sutunSayisi = Math.max(rStr.length, ...satirStrList.map((st) => st.length));
+      const padList = satirStrList.map((st) => st.padStart(sutunSayisi, ' '));
       const rPad = rStr.padStart(sutunSayisi, ' ');
 
       let siraSayac = 0;
-      // Sağdan sola sıra numarası ata (Birler = 0, Onlar = 1 ...)
       const siraHaritasi = {};
       for (let c = sutunSayisi - 1; c >= 0; c--) {
         if (rPad[c] !== ' ') siraHaritasi[c] = siraSayac++;
       }
 
-      let html = `<div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">⬅️ İmleç <b>Birler ➔ Onlar ➔ Yüzler</b> yönünde (sağdan sola) otomatik ilerler</div>`;
+      const baslikBilgi = (op === '+' && sayilar.length > 2)
+        ? `➕ <b>${sayilar.length} Sayılı Alt Alta Toplama</b> • ⬅️ Sağdan sola ilerler`
+        : `⬅️ İmleç <b>Birler ➔ Onlar ➔ Yüzler</b> yönünde (sağdan sola) otomatik ilerler`;
+
+      let html = `<div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;text-align:center;">${baslikBilgi}</div>`;
       html += `<table class="m5-basamak-tablo"><tr><td></td>`;
       for (let c = 0; c < sutunSayisi; c++) {
         const basAd = basamakAdlari[sutunSayisi - 1 - c] || '';
@@ -1608,18 +1895,22 @@
       for (let c = 0; c < sutunSayisi; c++) {
         html += `<td><input type="text" maxlength="2" class="m5-elde-kutu" data-elde-sutun="${c}" title="Elde veya Komşudan Onluk Bozma Notu" placeholder="·"/></td>`;
       }
-      html += `</tr><tr><td></td>`;
-      for (let c = 0; c < sutunSayisi; c++) {
-        const ch = aPad[c] === ' ' ? '' : aPad[c];
-        const bozSinif = (op === '-' && ch !== '') ? ' m5-bozma-tiklanabilir' : '';
-        const bozBaslik = (op === '-' && ch !== '') ? ' title="Komşudan onluk bozarken üzerini çizmek için tıkla"' : '';
-        html += `<td class="m5-rakam-hucre${bozSinif}" data-boz-sutun="${c}"${bozBaslik}>${ch}</td>`;
-      }
-      html += `</tr><tr><td class="m5-rakam-hucre" style="color:var(--m5-vurgu);">${op}</td>`;
-      for (let c = 0; c < sutunSayisi; c++) {
-        html += `<td class="m5-rakam-hucre">${bPad[c] === ' ' ? '' : bPad[c]}</td>`;
-      }
-      html += `</tr><tr class="m5-cizgi-satir"><td colspan="${sutunSayisi + 1}"></td></tr><tr><td></td>`;
+      html += `</tr>`;
+
+      padList.forEach((satirPad, sIdx) => {
+        const isaretGoster = sIdx === padList.length - 1;
+        const bozSatiriMi = op === '-' && sIdx === 0;
+        html += `<tr><td class="m5-rakam-hucre" style="color:var(--m5-vurgu);">${isaretGoster ? (op === '-' ? '−' : '+') : ''}</td>`;
+        for (let c = 0; c < sutunSayisi; c++) {
+          const ch = satirPad[c] === ' ' ? '' : satirPad[c];
+          const bozSinif = (bozSatiriMi && ch !== '') ? ' m5-bozma-tiklanabilir' : '';
+          const bozBaslik = (bozSatiriMi && ch !== '') ? ' title="Komşudan onluk bozarken üzerini çizmek için tıkla"' : '';
+          html += `<td class="m5-rakam-hucre${bozSinif}" data-boz-sutun="${c}"${bozBaslik}>${ch}</td>`;
+        }
+        html += `</tr>`;
+      });
+
+      html += `<tr class="m5-cizgi-satir"><td colspan="${sutunSayisi + 1}"></td></tr><tr><td></td>`;
       for (let c = 0; c < sutunSayisi; c++) {
         if (rPad[c] === ' ') {
           html += `<td></td>`;
@@ -1631,23 +1922,51 @@
       if (op === '-') {
         html += `<div style="font-size:11px;color:#64748b;margin-top:6px;">💡 İpucu: Komşudan onluk bozarken üstteki rakama tıklayarak üzerini çizebilirsin.</div>`;
       }
-      defterEl.innerHTML = html;
-      defterEl.querySelectorAll('.m5-bozma-tiklanabilir').forEach((hucre) => {
+      tahtaEl.innerHTML = html;
+      tahtaEl.querySelectorAll('.m5-bozma-tiklanabilir').forEach((hucre) => {
         hucre.onclick = () => {
           const cizildi = hucre.classList.toggle('m5-uzeri-cizili');
           if (cizildi) {
-            const kutu = defterEl.querySelector(`.m5-elde-kutu[data-elde-sutun="${hucre.dataset.bozSutun}"]`);
+            const kutu = tahtaEl.querySelector(`.m5-elde-kutu[data-elde-sutun="${hucre.dataset.bozSutun}"]`);
             if (kutu) kutu.focus();
           }
         };
       });
-      kutucukKontrolBagla(defterEl, durumEl);
+      kutucukKontrolBagla(tahtaEl, onTamamlandi, oncedenTamamMi);
       return;
     }
 
-    // --- ÇARPMA (ARA ÇARPIM SATIRLARI VE BASAMAK KAYDIRMA DESTEKLİ) ---
+    // --- 2) ÜSLÜ İFADE (KÜPÜ VB. a^n, n != 2) ---
+    if (op === '^') {
+      const [taban, us] = sayilar;
+      const rStr = String(sonuc);
+      const acilim = us === 0 ? '1' : Array.from({ length: Math.min(us, 6) }, () => taban).join(' × ');
+      const usEtiket = us === 3 ? `${taban}³` : `${taban}^${us}`;
+      let kutularHtml = '';
+      for (let k = 0; k < rStr.length; k++) {
+        kutularHtml += `<input type="text" inputmode="numeric" maxlength="1" class="m5-sonuc-kutu" data-satir="us" data-sutun="${k}" data-sira="${k}" data-beklenen="${rStr[k]}"/>`;
+      }
+      tahtaEl.innerHTML = `
+        <div style="font-size:12px;font-weight:700;color:#4338ca;margin-bottom:10px;text-align:center;">🧊 <b>Üslü İfade Hesabı</b> • ➡️ Sonucu soldan sağa kutulara yaz</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#faf5ff;border:1.5px solid #d8b4fe;border-radius:12px;padding:14px;">
+          <span style="font-size:21px;font-weight:900;color:#581c87;">${usEtiket} = ${acilim} =</span>
+          <div style="display:flex;gap:4px;">${kutularHtml}</div>
+        </div>`;
+      kutucukKontrolBagla(tahtaEl, onTamamlandi, oncedenTamamMi);
+      return;
+    }
+
+    // --- 3) ÇARPMA (ARA ÇARPIM SATIRLARI VE DEĞİŞME ÖZELLİĞİ KOLAYLIĞI) ---
     if (op === '*') {
-      const sonuc = s1 * s2;
+      let s1 = sayilar[0];
+      let s2 = sayilar[1];
+      let yerDegisti = false;
+      if (String(s1).length < String(s2).length) {
+        const gecici = s1;
+        s1 = s2;
+        s2 = gecici;
+        yerDegisti = true;
+      }
       const aStr = String(s1);
       const bStr = String(s2);
       const rStr = String(sonuc);
@@ -1670,7 +1989,13 @@
       const rPad = rStr.padStart(sutunSayisi, ' ');
 
       let siraSayac = 0;
-      let html = `<div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">⬅️ Sağdan sola ilerler • Ara çarpımlarda basamak kaydırmaya dikkat!</div>`;
+      let html = '';
+      if (adim.ozelNot) {
+        html += `<div style="font-size:12px;font-weight:800;color:#4338ca;margin-bottom:4px;text-align:center;">${adim.ozelNot}</div>`;
+      } else if (yerDegisti) {
+        html += `<div style="font-size:11.5px;font-weight:700;color:#0369a1;margin-bottom:4px;text-align:center;">💡 Çarpmanın değişme özelliğiyle çok basamaklı sayı (${s1}) üste dizildi</div>`;
+      }
+      html += `<div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;text-align:center;">⬅️ Sağdan sola ilerler${bStr.length > 1 ? ' • Ara çarpımlarda basamak kaydırmaya dikkat!' : ''}</div>`;
       html += `<table class="m5-basamak-tablo"><tr><td style="font-size:11px;font-weight:800;color:#b45309;">Elde</td>`;
       for (let c = 0; c < sutunSayisi; c++) {
         html += `<td><input type="text" maxlength="2" class="m5-elde-kutu" placeholder="·"/></td>`;
@@ -1719,33 +2044,23 @@
         else html += `<td><input type="text" inputmode="numeric" maxlength="1" class="m5-sonuc-kutu" data-satir="toplam" data-sutun="${c}" data-sira="${sonSiraMap[c]}" data-beklenen="${rPad[c]}"/></td>`;
       }
       html += `</tr></table>`;
-      if (op === '-') {
-        html += `<div style="font-size:11px;color:#64748b;margin-top:6px;">💡 İpucu: Komşudan onluk bozarken üstteki rakama tıklayarak üzerini çizebilirsin.</div>`;
-      }
-      defterEl.innerHTML = html;
-      defterEl.querySelectorAll('.m5-bozma-tiklanabilir').forEach((hucre) => {
-        hucre.onclick = () => {
-          const cizildi = hucre.classList.toggle('m5-uzeri-cizili');
-          if (cizildi) {
-            const kutu = defterEl.querySelector(`.m5-elde-kutu[data-elde-sutun="${hucre.dataset.bozSutun}"]`);
-            if (kutu) kutu.focus();
-          }
-        };
-      });
-      kutucukKontrolBagla(defterEl, durumEl);
+      tahtaEl.innerHTML = html;
+      kutucukKontrolBagla(tahtaEl, onTamamlandi, oncedenTamamMi);
       return;
     }
 
-    // --- BÖLME (KLASİK TÜRK OKUL FORMATI: BÖLÜNEN | BÖLEN MERDİVENİ) ---
+    // --- 4) BÖLME (KLASİK TÜRK OKUL FORMATI: BÖLÜNEN | BÖLEN MERDİVENİ) ---
     if (op === '/') {
+      const s1 = sayilar[0];
+      const s2 = sayilar[1];
       const bolunenStr = String(s1);
       const rakamlar = bolunenStr.split('').map(Number);
       const bolumStr = String(Math.floor(s1 / s2));
       const kalanSon = s1 % s2;
 
-      const adimlar = [];
+      const adimList = [];
       if (s1 < s2) {
-        adimlar.push({
+        adimList.push({
           subBitisSutun: rakamlar.length - 1,
           cikarilan: '0',
           sonrakiBitisSutun: rakamlar.length - 1,
@@ -1773,7 +2088,7 @@
               sonrakiAktifStr = (rem > 0 ? String(rem) : '') + String(rakamlar[idx]);
             }
           }
-          adimlar.push({
+          adimList.push({
             subBitisSutun: sonMu ? idx : idx - 1,
             cikarilan: String(sub),
             sonrakiBitisSutun: idx,
@@ -1786,12 +2101,9 @@
 
       let sira = 0;
       const n = rakamlar.length;
-
-      // Bölüm kutularını ve çıkarma merdivenini adım adım sıralayalım:
-      // Her adımda önce Bölüm rakamı, sonra Çıkarılan sayı, sonra Kalan/İndirilen sayı!
       const bolumSira = [];
       const adimSiralari = [];
-      adimlar.forEach((ad, i) => {
+      adimList.forEach((ad, i) => {
         if (i < bolumStr.length) bolumSira.push(sira++);
         const subSira = [];
         for (let k = 0; k < ad.cikarilan.length; k++) subSira.push(sira++);
@@ -1806,7 +2118,7 @@
       });
       solTablo += `</tr>`;
 
-      adimlar.forEach((ad, i) => {
+      adimList.forEach((ad, i) => {
         const subBas = ad.subBitisSutun - ad.cikarilan.length + 1;
         solTablo += `<tr><td style="font-weight:800;color:#dc2626;">-</td>`;
         for (let c = 0; c < n; c++) {
@@ -1839,8 +2151,8 @@
       }
       bolumKutular += `</div>`;
 
-      defterEl.innerHTML = `
-        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">🇹🇷 Klasik Bölme Merdiveni: Sırayla <b>Bölüm ➔ Çıkarılan ➔ Kalan</b> kutularını doldur (Kalan: ${kalanSon >= 0 ? '?' : ''})</div>
+      tahtaEl.innerHTML = `
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;text-align:center;">🇹🇷 Klasik Bölme Merdiveni: Sırayla <b>Bölüm ➔ Çıkarılan ➔ Kalan</b> kutularını doldur (Kalan: ${kalanSon >= 0 ? '?' : ''})</div>
         <div class="m5-bolme-sarmal">
           <div class="m5-bolme-sol">${solTablo}</div>
           <div class="m5-bolme-sag">
@@ -1849,8 +2161,160 @@
             ${bolumKutular}
           </div>
         </div>`;
-      kutucukKontrolBagla(defterEl, durumEl);
+      kutucukKontrolBagla(tahtaEl, onTamamlandi, oncedenTamamMi);
     }
+  }
+
+  function adimFormuluOlustur(adim, tamamlananSet, acikGorebilirMi) {
+    const sembolMap = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+    if (adim.op === '^') {
+      const tGosterim = (adim.kaynakAdimlar[0] && !tamamlananSet.has(adim.kaynakAdimlar[0]) && !acikGorebilirMi)
+        ? `[${adim.kaynakAdimlar[0]}. Grup]`
+        : String(adim.sayilar[0]);
+      return adim.usKuvvet === 3 ? `${tGosterim}³` : `${tGosterim}^${adim.usKuvvet}`;
+    }
+    if (adim.ozelNot && adim.usKuvvet === 2) {
+      const tGosterim = (adim.kaynakAdimlar[0] && !tamamlananSet.has(adim.kaynakAdimlar[0]) && !acikGorebilirMi)
+        ? `[${adim.kaynakAdimlar[0]}. Grup]`
+        : String(adim.sayilar[0]);
+      return `${tGosterim}² (${tGosterim} × ${tGosterim})`;
+    }
+    const parcalar = adim.sayilar.map((sayi, idx) => {
+      const kId = adim.kaynakAdimlar[idx];
+      if (kId && !tamamlananSet.has(kId) && !acikGorebilirMi) {
+        return `[${kId}. Grup]`;
+      }
+      return String(sayi);
+    });
+    return parcalar.join(` ${sembolMap[adim.op] || adim.op} `);
+  }
+
+  function dortIslemSahnesiUret(ifade, defterEl, durumEl) {
+    durumEl.replaceChildren();
+    const plan = akilliIslemPlanla(ifade);
+
+    if (plan.hata) {
+      if (plan.hata === 'bos') {
+        defterEl.innerHTML = `<div style="text-align:center;color:#64748b;font-weight:600;padding:16px;line-height:1.5;">Üstteki kutuya <b>1450 + 678 + 309</b> (çoklu toplama), <b>(450 + 275) * 4</b> (parantezli işlem), <b>1200 - 340 * 2</b>, <b>134 * 25</b> veya <b>945 / 5</b> yazıp <b>Diz</b> butonuna tıkla.</div>`;
+      } else {
+        defterEl.innerHTML = `<div style="color:#be123c;font-weight:700;text-align:center;padding:14px;background:#fff1f2;border:1.5px solid #fda4af;border-radius:11px;line-height:1.45;">⚠️ ${plan.hata}</div>`;
+      }
+      return;
+    }
+
+    // --- TEK ADIMLI İŞLEM (İKİLİ VEYA ÇOKLU TOPLAMA, TEK ÇIKARMA/ÇARPMA/BÖLME) ---
+    if (plan.adimlar.length === 1) {
+      tekAdimTahtasiCiz(plan.adimlar[0], defterEl, () => {
+        const kalanEk = (plan.adimlar[0].op === '/' && plan.adimlar[0].kalan > 0)
+          ? ` (Kalan: ${plan.adimlar[0].kalan})`
+          : '';
+        durumEl.innerHTML = `<div class="m5-bildirim-kutu m5-bildirim-dogru" style="margin-top:10px;padding:9px 12px;font-size:13.5px;">🎉 Harika iş ${htmlKacis(Durum.ogrenciAdi)}! Tüm basamakları hatasız tamamladın! Sonuç: <b>${plan.sonuc}${kalanEk}</b></div>`;
+        SesMotoru.dogruSesi();
+      }, false);
+      return;
+    }
+
+    // --- ÇOK ADIMLI / PARANTEZLİ İŞLEM: İŞLEM ÖNCELİĞİ GRUPLAMA PLANI + ETKİLEŞİMLİ TAHTA ---
+    let aktifIdx = 0;
+    const tamamlananSet = new Set();
+
+    function cokAdimliSahneyiYenile() {
+      const aktifAdim = plan.adimlar[aktifIdx];
+      const aktifOncedenTamam = tamamlananSet.has(aktifAdim.no);
+
+      defterEl.innerHTML = `
+        <div style="width:100%;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:9px 11px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:900;color:#1e3a8a;">📐 İşlem Sırasına Göre Gruplama (${tamamlananSet.size}/${plan.adimlar.length})</span>
+            <span style="font-size:11.5px;font-weight:800;color:#1d4ed8;background:#ffffff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:99px;font-family:monospace;">${htmlKacis(plan.gruplanmisGosterim)}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;" id="m5-grup-adim-listesi">
+            ${plan.adimlar.map((ad, idx) => {
+              const tamamMi = tamamlananSet.has(ad.no);
+              const seciliMi = idx === aktifIdx;
+              const formul = adimFormuluOlustur(ad, tamamlananSet, seciliMi);
+              const arka = seciliMi ? '#1d4ed8' : (tamamMi ? '#dcfce7' : '#ffffff');
+              const yazi = seciliMi ? '#ffffff' : (tamamMi ? '#14532d' : '#1e293b');
+              const kenar = seciliMi ? '#1e40af' : (tamamMi ? '#22c55e' : '#cbd5e1');
+              const ikon = tamamMi ? '✅' : (seciliMi ? '👉' : '⏳');
+              const sonucMetin = tamamMi
+                ? ` = ${ad.sonuc}${ad.op === '/' && ad.kalan > 0 ? ` (K:${ad.kalan})` : ''}`
+                : (seciliMi ? ' = ?' : '');
+              return `
+                <button type="button" data-grup-adim-idx="${idx}"
+                  style="width:100%;text-align:left;border:1.5px solid ${kenar};background:${arka};color:${yazi};border-radius:9px;padding:6px 9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;">
+                  <span style="font-weight:800;">${ikon} ${ad.no}. Grup <span style="font-weight:700;opacity:0.88;">(${htmlKacis(ad.neden)})</span></span>
+                  <span style="font-family:monospace;font-weight:900;font-size:12.8px;">${htmlKacis(formul)}${sonucMetin}</span>
+                </button>`;
+            }).join('')}
+          </div>
+          ${aktifOncedenTamam ? `
+            <div style="text-align:right;margin-top:6px;">
+              <button type="button" id="m5-grup-tekrar-coz" style="border:1px solid #93c5fd;background:#fff;color:#1d4ed8;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;">🔄 ${aktifAdim.no}. Grubu Tekrar Çöz</button>
+            </div>` : ''}
+        </div>
+        <div id="m5-aktif-grup-tahta" style="width:100%;display:flex;flex-direction:column;align-items:center;"></div>
+      `;
+
+      defterEl.querySelectorAll('[data-grup-adim-idx]').forEach((btn) => {
+        btn.onclick = () => {
+          aktifIdx = Number(btn.dataset.grupAdimIdx);
+          durumEl.replaceChildren();
+          cokAdimliSahneyiYenile();
+        };
+      });
+
+      const tekrarBtn = defterEl.querySelector('#m5-grup-tekrar-coz');
+      if (tekrarBtn) {
+        tekrarBtn.onclick = () => {
+          tamamlananSet.delete(aktifAdim.no);
+          durumEl.replaceChildren();
+          cokAdimliSahneyiYenile();
+        };
+      }
+
+      const tahtaKutu = defterEl.querySelector('#m5-aktif-grup-tahta');
+      tekAdimTahtasiCiz(aktifAdim, tahtaKutu, () => {
+        tamamlananSet.add(aktifAdim.no);
+        const sonrakiIdx = plan.adimlar.findIndex((a) => !tamamlananSet.has(a.no));
+
+        if (sonrakiIdx === -1) {
+          // Tüm gruplar tamamlandı!
+          cokAdimliSahneyiYenile();
+          const kalanBilgi = plan.sonKalan > 0 ? ` (Kalan: ${plan.sonKalan})` : '';
+          durumEl.innerHTML = `
+            <div class="m5-bildirim-kutu m5-bildirim-dogru" style="margin-top:10px;padding:10px 12px;font-size:13.5px;">
+              🏆 Süpersin ${htmlKacis(Durum.ogrenciAdi)}! Tüm işlem önceliği gruplarını sırayla çözdün:<br/>
+              <span style="font-family:monospace;font-size:14px;"><b>${htmlKacis(plan.gruplanmisGosterim)} = ${plan.sonuc}${kalanBilgi}</b></span>
+            </div>`;
+          SesMotoru.dogruSesi();
+        } else {
+          // Ara grup tamamlandı: kutuları yeşil bırak, üst listeyi güncelle ve sonraki gruba geçiş butonu ver
+          cokAdimliSahneyiYenile();
+          SesMotoru.dogruSesi();
+          const sonrakiAdim = plan.adimlar[sonrakiIdx];
+          const sonrakiFormul = adimFormuluOlustur(sonrakiAdim, tamamlananSet, true);
+          durumEl.innerHTML = `
+            <div class="m5-bildirim-kutu m5-bildirim-dogru" style="margin-top:10px;padding:9px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span>✅ <b>${aktifAdim.no}. Grup Tamam:</b> ${aktifAdim.sonuc}</span>
+              <button type="button" class="m5-btn m5-btn-ana" id="m5-sonraki-gruba-gec" style="padding:6px 12px;font-size:12.5px;">
+                👉 ${sonrakiAdim.no}. Gruba Geç (${htmlKacis(sonrakiFormul)}) ▶
+              </button>
+            </div>`;
+          const gecBtn = document.getElementById('m5-sonraki-gruba-gec');
+          if (gecBtn) {
+            gecBtn.onclick = () => {
+              aktifIdx = sonrakiIdx;
+              durumEl.replaceChildren();
+              cokAdimliSahneyiYenile();
+            };
+            setTimeout(() => gecBtn.focus(), 30);
+          }
+        }
+      }, aktifOncedenTamam);
+    }
+
+    cokAdimliSahneyiYenile();
   }
 
   /* --------------------------------------------------------------------------
@@ -1948,7 +2412,7 @@
       this.fihristCiz();
       this.ustBariGuncelle();
       this.soruYukle(TumSorular[0]);
-      dortIslemSahnesiUret('4895 + 678', document.getElementById('m5-islem-defter'), document.getElementById('m5-islem-durum'));
+      dortIslemSahnesiUret('1450 + 678 + 309', document.getElementById('m5-islem-defter'), document.getElementById('m5-islem-durum'));
       this.labCiz();
 
       window.addEventListener('resize', () => {
@@ -2074,17 +2538,19 @@
               <button type="button" class="m5-sag-sekme" data-sag-sekme="lab">🔬 Görsel Lab</button>
             </div>
 
-            <!-- SEKME 1: AKILLI ALT ALTA 4 İŞLEM -->
+            <!-- SEKME 1: AKILLI ALT ALTA 4 İŞLEM (ÇOKLU TOPLAMA & PARANTEZ ÖNCELİĞİ) -->
             <div class="m5-sag-icerik" id="m5-sag-islem">
               <div class="m5-islem-giris-satir">
-                <input type="text" id="m5-islem-ifade" class="m5-islem-input" value="4895 + 678" placeholder="Örn: 34578 - 2345, 134 * 25, 945 / 5"/>
+                <input type="text" id="m5-islem-ifade" class="m5-islem-input" value="1450 + 678 + 309" placeholder="Örn: 1450 + 678 + 309 veya (450 + 275) * 4"/>
                 <button type="button" class="m5-btn m5-btn-ana" id="m5-btn-islemdiz">Diz</button>
               </div>
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11.5px;padding:4px 8px;" data-hazir-islem="4895 + 678">4895 + 678</button>
-                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11.5px;padding:4px 8px;" data-hazir-islem="34578 - 2345">34578 - 2345</button>
-                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11.5px;padding:4px 8px;" data-hazir-islem="134 * 25">134 × 25</button>
-                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11.5px;padding:4px 8px;" data-hazir-islem="945 / 5">945 ÷ 5</button>
+                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11px;padding:4px 7px;" data-hazir-islem="1450 + 678 + 309" title="Çoklu Alt Alta Toplama">1450 + 678 + 309</button>
+                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11px;padding:4px 7px;" data-hazir-islem="(450 + 275) * 4" title="Parantez Öncelikli İşlem">(450 + 275) × 4</button>
+                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11px;padding:4px 7px;" data-hazir-islem="1200 - (340 + 185) * 2" title="Parantez ve Çarpma Önceliği">1200 − (340 + 185) × 2</button>
+                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11px;padding:4px 7px;" data-hazir-islem="34578 - 2345">34578 − 2345</button>
+                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11px;padding:4px 7px;" data-hazir-islem="134 * 25">134 × 25</button>
+                <button type="button" class="m5-btn m5-btn-ikincil" style="font-size:11px;padding:4px 7px;" data-hazir-islem="945 / 5">945 ÷ 5</button>
               </div>
               <div class="m5-defter-kagit" id="m5-islem-defter"></div>
               <div id="m5-islem-durum"></div>

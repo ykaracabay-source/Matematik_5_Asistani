@@ -7,8 +7,8 @@
  *    görüntülenen veya ön-yüklenen soru görselleri çevrimdışı kalıcı saklanır).
  * ============================================================================ */
 
-const KABUK_ONBELLEK = 'mat5-kabuk-v2';
-const GORSEL_ONBELLEK = 'mat5-gorseller-v2';
+const KABUK_ONBELLEK = 'mat5-kabuk-v3';
+const GORSEL_ONBELLEK = 'mat5-gorseller-v3';
 
 const UYGULAMA_KABUGU = [
   './',
